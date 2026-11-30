@@ -1,0 +1,41 @@
+<!doctype html>
+<html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Carnet</title>
+<!-- Carnet de notes Nhood, avec un signal ponctuel pour attirer l'œil sans gêner la lecture.
+     ?mode=pulse  : deux halos + petit balancement, puis plus rien
+     ?mode=badge  : pastille rouge « 1 » qui apparaît et reste
+     ?mode=calme  : carnet seul (comme aujourd'hui)
+     ?d=<ms>      : attente avant le signal (défaut 2500)
+     Pensée pour une iframe carrée de 120 x 120, le carnet occupe les 80 px du centre. -->
+<style>
+html,body{margin:0;width:100%;height:100%;overflow:hidden;background:transparent}
+.zone{position:absolute;inset:0}
+.carnet{position:absolute;left:16.6%;top:16.6%;width:66.6%;height:66.6%;transform-origin:50% 90%}
+.fond{position:absolute;inset:4%;border-radius:26%;background:#fff;box-shadow:0 6px 18px rgba(0,0,0,.28),0 0 0 2px rgba(255,255,255,.9)}
+.carnet img{position:absolute;inset:11%;width:78%;height:78%;object-fit:contain;display:block}
+.halo{position:absolute;left:16.6%;top:16.6%;width:66.6%;height:66.6%;border-radius:26%;border:3px solid #009944;opacity:0;box-sizing:border-box}
+.badge{position:absolute;right:12%;top:10%;width:28%;height:28%;border-radius:50%;background:#e03a3a;color:#fff;
+  font:800 clamp(10px,15vw,22px)/1 "Public Sans",Arial,sans-serif;display:flex;align-items:center;justify-content:center;
+  box-shadow:0 2px 6px rgba(0,0,0,.3),0 0 0 2px #fff;transform:scale(0)}
+@keyframes halo{0%{opacity:.9;transform:scale(1)}100%{opacity:0;transform:scale(1.45)}}
+@keyframes wiggle{0%,100%{transform:rotate(0)}20%{transform:rotate(-9deg)}40%{transform:rotate(8deg)}60%{transform:rotate(-5deg)}80%{transform:rotate(3deg)}}
+@keyframes pop{0%{transform:scale(0)}70%{transform:scale(1.25)}100%{transform:scale(1)}}
+@media (prefers-reduced-motion: reduce){.halo{display:none}}
+</style></head>
+<body><div class="zone">
+  <div class="halo" id="h1"></div><div class="halo" id="h2"></div>
+  <div class="carnet" id="c"><div class="fond"></div><img src="https://meujesse.github.io/demos/nhood/carnet-ferme-v2.png" alt="Carnet de notes"></div>
+  <div class="badge" id="b">1</div>
+</div>
+<script>
+var q=new URLSearchParams(location.search), mode=q.get('mode')||'pulse', d=Number(q.get('d')||2500);
+var reduit=window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches;
+if(mode!=='badge') document.getElementById('b').style.display='none';
+setTimeout(function(){
+  if(mode==='pulse'&&!reduit){
+    document.getElementById('h1').style.animation='halo 1.1s ease-out 2';
+    document.getElementById('h2').style.animation='halo 1.1s ease-out .35s 2';
+    document.getElementById('c').style.animation='wiggle .8s ease-in-out .1s 2';
+  }
+  if(mode==='badge'){ document.getElementById('b').style.animation='pop .45s ease-out forwards'; }
+}, d);
+</script></body></html>

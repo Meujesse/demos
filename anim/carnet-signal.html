@@ -12,11 +12,11 @@ html,body{margin:0;width:100%;height:100%;overflow:hidden;background:transparent
 .carnet{position:absolute;left:16.6%;top:16.6%;width:66.6%;height:66.6%;transform-origin:50% 90%}
 .fond{position:absolute;inset:4%;border-radius:26%;background:#fff;box-shadow:0 6px 18px rgba(0,0,0,.28),0 0 0 2px rgba(255,255,255,.9)}
 .carnet img{position:absolute;inset:11%;width:78%;height:78%;object-fit:contain;display:block}
-.halo{position:absolute;left:16.6%;top:16.6%;width:66.6%;height:66.6%;border-radius:26%;border:3px solid #009944;opacity:0;box-sizing:border-box}
+.halo{position:absolute;left:16.6%;top:16.6%;width:66.6%;height:66.6%;border-radius:26%;border:4px solid #fff;box-shadow:0 0 0 3px #009944,0 0 12px 4px rgba(0,153,68,.55);opacity:0;box-sizing:border-box}
 .badge{position:absolute;right:12%;top:10%;width:28%;height:28%;border-radius:50%;background:#e03a3a;color:#fff;
   font:800 clamp(10px,15vw,22px)/1 "Public Sans",Arial,sans-serif;display:flex;align-items:center;justify-content:center;
   box-shadow:0 2px 6px rgba(0,0,0,.3),0 0 0 2px #fff;transform:scale(0)}
-@keyframes halo{0%{opacity:.9;transform:scale(1)}100%{opacity:0;transform:scale(1.45)}}
+@keyframes halo{0%{opacity:1;transform:scale(1)}100%{opacity:0;transform:scale(1.4)}}
 @keyframes wiggle{0%,100%{transform:rotate(0)}20%{transform:rotate(-9deg)}40%{transform:rotate(8deg)}60%{transform:rotate(-5deg)}80%{transform:rotate(3deg)}}
 @keyframes pop{0%{transform:scale(0)}70%{transform:scale(1.25)}100%{transform:scale(1)}}
 @media (prefers-reduced-motion: reduce){.halo{display:none}}

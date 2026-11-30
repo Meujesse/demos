@@ -1,0 +1,372 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="robots" content="noindex">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Dans le flacon · Comprendre un vaporisateur de parfum en 3D</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --ink:#2a1f24; --muted:#7a6a70; --line:#eadfe2; --soft:#faf4f2; --bg:#f4ece9;
+    --accent:#a2465f; --accent-soft:#f6e3e8; --gold:#c08a3e;
+  }
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--bg);font-family:Inter,system-ui,sans-serif;color:var(--ink);padding:24px}
+  .app{max-width:1040px;margin:0 auto;background:#fff;border:1px solid var(--line);border-radius:18px;overflow:hidden;box-shadow:0 10px 40px rgba(80,30,45,.08)}
+  .head{padding:26px 30px 14px;background:var(--soft)}
+  .kicker{font-size:11px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--accent)}
+  h1{margin:6px 0 2px;font-size:30px;letter-spacing:-.02em}
+  .sub{margin:0;color:var(--muted);font-size:14px}
+  .modes{display:flex;gap:6px;padding:14px 30px 18px;background:var(--soft);border-bottom:1px solid var(--line)}
+  button{font:inherit;cursor:pointer;border:1px solid var(--line);background:#fff;color:var(--ink);border-radius:9px;padding:9px 14px;font-size:14px;font-weight:500;transition:.15s}
+  button:hover{border-color:var(--accent)}
+  .modes button{border:0;background:transparent;font-weight:600}
+  .modes button[aria-pressed="true"]{background:var(--ink);color:#fff}
+  .main{display:grid;grid-template-columns:1fr 330px;min-height:600px}
+  .view{position:relative;padding:14px 18px 18px;background:linear-gradient(#fbf7f6,#f3e9e6)}
+  .view-top{display:flex;justify-content:space-between;font-size:12px;color:var(--muted)}
+  .stage{position:relative;height:470px;touch-action:none}
+  .stage canvas{display:block;width:100%;height:100%;cursor:grab}
+  .stage canvas:active{cursor:grabbing}
+  .marker{position:absolute;width:28px;height:28px;margin:-14px 0 0 -14px;border-radius:50%;border:1.5px solid var(--ink);background:#fff;font-size:12px;font-weight:700;display:grid;place-items:center;padding:0;transition:background .15s,color .15s,transform .15s}
+  .marker.on{background:var(--ink);color:#fff;transform:scale(1.12)}
+  .marker.seen:not(.on){border-color:var(--accent);color:var(--accent)}
+  .marker.hidden{display:none}
+  .hint{text-align:center;font-size:12px;color:var(--muted);margin:4px 0 10px}
+  .ctrl{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+  .ctrl label{display:flex;justify-content:space-between;font-size:12px;font-weight:600;margin-bottom:4px}
+  .ctrl label span{color:var(--muted);font-weight:500}
+  input[type=range]{width:100%;accent-color:var(--accent)}
+  .panel{border-left:1px solid var(--line);padding:24px}
+  .panel-k{font-size:11px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--muted);margin-bottom:8px}
+  select{width:100%;font:inherit;font-size:14px;padding:8px 10px;border:1px solid var(--line);border-radius:9px;margin-bottom:22px}
+  .num{font-size:40px;font-weight:600;color:var(--accent);line-height:1}
+  h2{font-size:20px;margin:8px 0 8px}
+  .body{font-size:14px;line-height:1.55;color:#4b3c42}
+  .callout{border-left:3px solid var(--accent);padding:4px 0 4px 12px;margin:16px 0 18px;font-size:13.5px;line-height:1.5}
+  .callout b{display:block;font-size:11px;letter-spacing:.06em;text-transform:uppercase;color:var(--accent);margin-bottom:4px}
+  .actions{display:flex;gap:8px;flex-wrap:wrap}
+  .progress{display:flex;gap:5px;margin:4px 0 18px}
+  .progress span{flex:1;height:4px;border-radius:2px;background:var(--line)}
+  .progress .done{background:var(--accent)}
+  .answers{display:flex;flex-direction:column;gap:8px;margin:18px 0 12px}
+  .answers button{text-align:left}
+  .answers button.ok{border-color:#3d8a5a;background:#e8f4ec}
+  .answers button.ko{border-color:#c25b5b;background:#fbeaea}
+  .answers button:disabled{cursor:default}
+  .feedback{font-size:13.5px;line-height:1.5;color:#4b3c42;margin-bottom:16px}
+  .score{font-size:44px;font-weight:700;color:var(--accent)}
+  .foot{border-top:1px solid var(--line);padding:12px 30px;font-size:11.5px;color:var(--muted);display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap}
+  @media(max-width:820px){.main{grid-template-columns:1fr}.panel{border-left:0;border-top:1px solid var(--line)}.stage{height:380px}body{padding:0}.app{border-radius:0}}
+</style>
+</head>
+<body>
+<div class="app">
+  <header class="head">
+    <div class="kicker">Connaissance produit · 10 min</div>
+    <h1>Dans le flacon.</h1>
+    <p class="sub">Comprendre un vaporisateur de parfum en 3D, en vue éclatée et en coupe</p>
+  </header>
+  <nav class="modes">
+    <button data-mode="explore" aria-pressed="true">1. Explorer</button>
+    <button data-mode="action" aria-pressed="false">2. En action</button>
+    <button data-mode="quiz" aria-pressed="false">3. Se tester</button>
+  </nav>
+  <div class="main">
+    <section class="view">
+      <div class="view-top"><span id="view-name">Vue éclatée</span><span id="seen">1 / 6 explorés</span></div>
+      <div class="stage" id="stage"></div>
+      <p class="hint" id="hint">Glissez pour tourner · Molette pour zoomer · Touchez un repère</p>
+      <div class="ctrl" id="ctrl">
+        <div>
+          <label for="explode">Écarter les pièces <span id="explode-v">100 %</span></label>
+          <input type="range" id="explode" min="0" max="100" value="100">
+        </div>
+        <div>
+          <label for="cut">Couper l'objet <span id="cut-v">0 %</span></label>
+          <input type="range" id="cut" min="0" max="100" value="0">
+        </div>
+      </div>
+    </section>
+    <section class="panel" id="panel"></section>
+  </div>
+  <footer class="foot"><span>Modèle simplifié, non à l'échelle.</span><span>Démo réalisée par Meujesse Learning · chiffres donnés en ordres de grandeur</span></footer>
+</div>
+
+<script type="importmap">
+{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/"}}
+</script>
+<script type="module">
+import * as THREE from 'three';
+import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
+import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
+
+/* ---------- Contenu pédagogique ---------- */
+const PARTS = [
+  {id:'cap', name:'Capot', body:"Le capot coiffe le diffuseur. Il le protège des chocs, de la poussière et des pressions involontaires dans un sac.", ex:"Un client qui teste en boutique enlève le capot : c'est souvent la première pièce qu'il touche, elle participe à la perception de qualité."},
+  {id:'act', name:'Diffuseur et gicleur', body:"Le bouton-poussoir reçoit la pression du doigt. À l'intérieur, le gicleur fait tourbillonner le liquide et le force à travers un orifice très fin : il en sort en brume de fines gouttelettes.", ex:"Une brume fine et régulière, c'est le gicleur. Un jet qui « crache », c'est souvent lui qui est en cause."},
+  {id:'pump', name:'Pompe et bague', body:"La pompe contient une chambre de dosage, un piston, un ressort et des clapets. Elle délivre la même dose à chaque pression. La bague, sertie sur le col, la fixe au flacon et assure l'étanchéité.", ex:"Une bague sertie ne se dévisse pas : c'est pour cela que l'on ne peut pas recharger la plupart des flacons."},
+  {id:'tube', name:'Tube plongeur', body:"Le tube plongeur va chercher le parfum jusqu'au fond du flacon. Il est coupé à la bonne longueur pour vider le flacon le plus possible.", ex:"S'il reste un fond de parfum que la pompe n'aspire plus, c'est que le liquide est passé sous l'entrée du tube."},
+  {id:'juice', name:'Le jus', body:"Le parfum lui-même : un concentré de parfum (matières premières naturelles et de synthèse) dilué dans de l'alcool. Plus le concentré est dosé, plus le parfum est intense et tient longtemps.", ex:"Notes de tête, de cœur et de fond s'évaporent à des vitesses différentes : c'est pour cela qu'un parfum évolue sur la peau au fil des heures."},
+  {id:'bottle', name:'Flacon', body:"Le flacon en verre contient et protège le jus. Son fond épais lui donne de la stabilité et une sensation de qualité en main. Un verre teinté ou opaque limite l'effet de la lumière sur le parfum.", ex:"Conseil à donner : ranger son parfum à l'abri de la lumière et de la chaleur, pas sur le rebord d'une fenêtre de salle de bains."}
+];
+const STEPS = [
+  {part:1, title:"Vous appuyez sur le diffuseur", text:"Le doigt enfonce le bouton-poussoir. La tige de la pompe descend avec lui."},
+  {part:2, title:"La pompe met le jus sous pression", text:"Le piston descend dans la chambre de dosage et comprime le ressort. Le clapet du bas se ferme : le liquide ne peut que monter."},
+  {part:1, title:"Le gicleur pulvérise", text:"Le jus traverse le canal du diffuseur puis le gicleur, qui le fait tourbillonner et le transforme en brume fine."},
+  {part:2, title:"Le ressort remonte", text:"Vous relâchez : le ressort repousse le piston vers le haut. Cela crée une aspiration dans la chambre de dosage."},
+  {part:3, title:"La chambre se remplit pour la prochaine pression", text:"Le clapet du bas s'ouvre, le jus remonte par le tube plongeur et remplit la chambre. Le vaporisateur est prêt."}
+];
+const QUIZ = [
+  {q:"Quelle pièce transforme le liquide en brume fine ?", a:1, o:[2,1,3], why:"C'est le gicleur, logé dans le diffuseur : il fait tourbillonner le jus avant de le projeter en fines gouttelettes."},
+  {q:"Pourquoi la plupart des flacons ne peuvent-ils pas être rechargés ?", a:2, o:[0,5,2], why:"La bague de la pompe est sertie, c'est-à-dire pincée sur le col du flacon : elle ne se dévisse pas."},
+  {q:"Quelle pièce va chercher le parfum au fond du flacon ?", a:3, o:[3,2,4], why:"Le tube plongeur relie le fond du flacon à la pompe."},
+  {q:"Qu'est-ce qui donne la même quantité de parfum à chaque pression ?", a:2, o:[1,2,0], why:"La chambre de dosage de la pompe : elle se remplit toujours du même volume."},
+  {q:"Un client demande pourquoi son parfum « change » au cours de la journée. Quelle partie l'explique ?", a:4, o:[5,4,1], why:"Le jus : ses notes de tête, de cœur et de fond ne s'évaporent pas à la même vitesse."}
+];
+
+/* ---------- Scène ---------- */
+const stage = document.getElementById('stage');
+const renderer = new THREE.WebGLRenderer({antialias:true, alpha:true});
+renderer.setPixelRatio(Math.min(devicePixelRatio,2));
+renderer.localClippingEnabled = true;
+renderer.toneMapping = THREE.ACESFilmicToneMapping;
+stage.appendChild(renderer.domElement);
+const scene = new THREE.Scene();
+scene.environment = new THREE.PMREMGenerator(renderer).fromScene(new RoomEnvironment(), 0.04).texture;
+const camera = new THREE.PerspectiveCamera(32, 1, 0.1, 200);
+camera.position.set(8, 9.5, 21);
+const controls = new OrbitControls(camera, renderer.domElement);
+controls.target.set(0, 7.4, 0);
+controls.enableDamping = true; controls.enablePan = false;
+controls.minDistance = 10; controls.maxDistance = 40;
+controls.maxPolarAngle = Math.PI*0.62; controls.minPolarAngle = Math.PI*0.18;
+controls.autoRotate = true; controls.autoRotateSpeed = 0.6;
+controls.addEventListener('start', () => controls.autoRotate = false);
+const sun = new THREE.DirectionalLight(0xffffff, 1.6); sun.position.set(6,14,10); scene.add(sun);
+scene.add(new THREE.HemisphereLight(0xfff4ee, 0xd9c4c4, 0.6));
+const shadow = new THREE.Mesh(new THREE.CircleGeometry(3.4,48), new THREE.MeshBasicMaterial({color:0x7a4a55, transparent:true, opacity:.08}));
+shadow.rotation.x = -Math.PI/2; shadow.position.y = -0.01; scene.add(shadow);
+
+// Plan de coupe : toujours face à la caméra, il enlève la moitié avant
+const cutPlane = new THREE.Plane(new THREE.Vector3(0,0,-1), 100);
+const clips = [cutPlane];
+
+const V = (r,y) => new THREE.Vector2(r,y);
+const lathe = pts => new THREE.LatheGeometry(pts, 72);
+
+/* Une pièce = face extérieure + face intérieure (visible quand on coupe, teinte « tranche ») */
+function mat(color, o={}){
+  return new THREE.MeshPhysicalMaterial({color, roughness:o.rough??.35, metalness:o.metal??0, clearcoat:o.coat??0,
+    transparent:true, opacity:o.opacity??1, side:o.side??THREE.FrontSide, clippingPlanes:clips, depthWrite:o.depthWrite??true,
+    emissive:0x000000});
+}
+function piece(geo, color, o={}){
+  const g = new THREE.Group();
+  const front = new THREE.Mesh(geo, mat(color, o));
+  const back = new THREE.Mesh(geo, mat(o.cutColor ?? new THREE.Color(color).multiplyScalar(.62), {...o, side:THREE.BackSide, metal:0, coat:0, opacity:o.cutOpacity ?? o.opacity ?? 1}));
+  back.renderOrder = o.order ?? 0; front.renderOrder = (o.order ?? 0) + 1;
+  g.add(back, front); return g;
+}
+
+const groups = {};
+function part(id, baseOffset){
+  const g = new THREE.Group(); g.userData = {id, explode:baseOffset}; scene.add(g); groups[id]=g; return g;
+}
+
+// 6 — Flacon (verre épais)
+const bottle = part('bottle', 0);
+bottle.add(piece(lathe([V(0,0),V(1.9,0),V(2.2,.3),V(2.2,5.5),V(2.05,5.95),V(.78,6.5),V(.78,7.25),V(.55,7.25),V(.55,6.62),V(1.75,6.1),V(1.9,5.6),V(1.9,1.05),V(1.7,.85),V(0,.85)]),
+  0xe9f1f2, {opacity:.32, rough:.05, coat:1, depthWrite:false, cutColor:0xcfe0e3, cutOpacity:.22, order:5}));
+// 5 — Le jus
+const juice = part('juice', 0);
+juice.add(piece(lathe([V(0,.88),V(1.68,.88),V(1.87,1.06),V(1.87,4.7),V(0,4.7)]), 0xe8a64a, {opacity:.97, rough:.15, cutColor:0xd98f30, order:2}));
+// 4 — Tube plongeur (attaché sous la pompe)
+const tube = part('tube', 1.2);
+tube.add(piece(lathe([V(.05,1.0),V(.09,1.0),V(.09,5.5),V(.05,5.5)]), 0xf3f0ea, {opacity:.85, rough:.3}));
+const tubeFill = new THREE.Mesh(new THREE.CylinderGeometry(.045,.045,1,16), new THREE.MeshBasicMaterial({color:0xe39a35}));
+tubeFill.visible = false; tube.add(tubeFill);
+// 3 — Pompe + bague sertie
+const pump = part('pump', 2.2);
+pump.add(piece(lathe([V(.1,5.35),V(.34,5.5),V(.34,7.25),V(.27,7.25),V(.27,5.62),V(.1,5.5)]), 0xd9dde2, {rough:.3, metal:.2}));
+pump.add(piece(lathe([V(.55,6.95),V(.92,6.95),V(.95,7.6),V(.4,7.75),V(.14,7.75),V(.14,7.62),V(.4,7.6),V(.8,7.5),V(.8,6.95)]), 0xc9a56a, {metal:1, rough:.25, cutColor:0x8e6c3c}));
+const ball = new THREE.Mesh(new THREE.SphereGeometry(.1,16,12), mat(0x9aa3ad,{metal:.6})); ball.position.y = 5.58; pump.add(ball);
+const springPts = []; for(let i=0;i<=240;i++){const t=i/240; springPts.push(new THREE.Vector3(Math.cos(t*Math.PI*18)*.19, 5.7+t*1.15, Math.sin(t*Math.PI*18)*.19));}
+const spring = new THREE.Mesh(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(springPts),400,.025,6), mat(0x8a929b,{metal:1,rough:.3}));
+const springWrap = new THREE.Group(); springWrap.add(spring); pump.add(springWrap);
+const pistonG = new THREE.Group(); pump.add(pistonG);
+pistonG.add(piece(lathe([V(0,6.85),V(.26,6.85),V(.26,7.05),V(.09,7.1),V(.09,8.0),V(0,8.0)]), 0xb4bbc3, {metal:.4}));
+// 2 — Diffuseur + gicleur
+const act = part('act', 3.4);
+act.add(piece(lathe([V(0,7.75),V(.62,7.75),V(.64,8.6),V(.55,8.85),V(0,8.88)]), 0x2c2328, {rough:.25, coat:.6, cutColor:0x6b5a60}));
+const chan = new THREE.MeshBasicMaterial({color:0xe39a35, clippingPlanes:clips});
+const c1 = new THREE.Mesh(new THREE.CylinderGeometry(.05,.05,.6,10), chan); c1.position.y = 8.05; act.add(c1);
+const c2 = new THREE.Mesh(new THREE.CylinderGeometry(.05,.05,.55,10), chan); c2.rotation.z = Math.PI/2; c2.position.set(.3,8.35,0); act.add(c2);
+const nozzle = new THREE.Mesh(new THREE.CylinderGeometry(.11,.11,.08,20), mat(0xd9dde2,{metal:.8})); nozzle.rotation.z = Math.PI/2; nozzle.position.set(.62,8.35,0); act.add(nozzle);
+// 1 — Capot
+const cap = part('cap', 5.0);
+cap.add(piece(lathe([V(.98,7.55),V(1.05,7.55),V(1.05,9.9),V(.95,10.1),V(0,10.12),V(0,10.0),V(.95,9.95),V(.98,9.85)]), 0xd8b47a, {metal:1, rough:.2, cutColor:0x9b7a48}));
+
+const ORDER = ['cap','act','pump','tube','juice','bottle'];
+const ANCHORS = {cap:[1.05,9.2], act:[.64,8.25], pump:[.95,7.25], tube:[.09,3.4], juice:[1.6,3.0], bottle:[2.2,1.8]};
+
+// Brume
+const N = 420, mist = new THREE.BufferGeometry();
+const mistPos = new Float32Array(N*3), mistVel = [], mistLife = new Float32Array(N);
+mist.setAttribute('position', new THREE.BufferAttribute(mistPos,3));
+const mistMat = new THREE.PointsMaterial({color:0xf0b45c, size:.13, transparent:true, opacity:.85, depthWrite:false});
+const mistPts = new THREE.Points(mist, mistMat); act.add(mistPts); mistPts.visible = false;
+for(let i=0;i<N;i++){mistVel.push(new THREE.Vector3()); mistLife[i]=Math.random();}
+
+/* ---------- État & interface ---------- */
+const S = {mode:'explore', sel:0, seen:new Set([0]), explode:1, cut:0, isolate:false, step:0, q:0, answers:[], t:0};
+const $ = id => document.getElementById(id);
+const panel = $('panel');
+
+const markers = ORDER.map((id,i) => {
+  const b = document.createElement('button'); b.className='marker'; b.textContent = i+1;
+  b.setAttribute('aria-label', PARTS[i].name); b.onclick = () => select(i); stage.appendChild(b); return b;
+});
+
+function select(i){ S.sel=i; S.seen.add(i); if(S.mode!=='explore'){S.mode='explore';} render(); }
+
+$('explode').oninput = e => { S.explode = e.target.value/100; $('explode-v').textContent = e.target.value+' %'; };
+$('cut').oninput = e => { S.cut = e.target.value/100; $('cut-v').textContent = e.target.value+' %'; $('view-name').textContent = S.cut>0 ? 'Vue en coupe' : 'Vue éclatée'; };
+function setSliders(ex, cut){ $('explode').value = ex; $('cut').value = cut; $('explode').oninput({target:$('explode')}); $('cut').oninput({target:$('cut')}); }
+document.querySelectorAll('.modes button').forEach(b => b.onclick = () => {
+  S.mode = b.dataset.mode;
+  if(S.mode==='action'){ S.step=0; setSliders(0,100); }
+  if(S.mode==='explore'){ setSliders(100,0); }
+  if(S.mode==='quiz'){ S.q=0; S.answers=[]; }
+  render();
+});
+
+function render(){
+  document.querySelectorAll('.modes button').forEach(b => b.setAttribute('aria-pressed', b.dataset.mode===S.mode));
+  $('seen').textContent = S.mode==='explore' ? `${S.seen.size} / 6 explorés` : S.mode==='action' ? `Étape ${S.step+1} / ${STEPS.length}` : `Question ${Math.min(S.q+1,QUIZ.length)} / ${QUIZ.length}`;
+  if(S.mode==='explore'){
+    const p = PARTS[S.sel];
+    panel.innerHTML = `<div class="panel-k">Les 6 pièces</div>
+      <select id="sel">${PARTS.map((x,i)=>`<option value="${i}" ${i===S.sel?'selected':''}>${i+1}. ${x.name}</option>`).join('')}</select>
+      <div class="num">0${S.sel+1}</div><h2>${p.name}</h2><div class="body">${p.body}</div>
+      <div class="callout"><b>À dire au client</b>${p.ex}</div>
+      <div class="actions"><button id="iso">${S.isolate?'Tout afficher':'Isoler la pièce'}</button><button id="next">Suivant →</button></div>`;
+    $('sel').onchange = e => select(+e.target.value);
+    $('iso').onclick = () => { S.isolate=!S.isolate; render(); };
+    $('next').onclick = () => select((S.sel+1)%PARTS.length);
+  } else if(S.mode==='action'){
+    const s = STEPS[S.step]; S.sel = s.part;
+    panel.innerHTML = `<div class="panel-k">Une pression, étape par étape</div>
+      <div class="progress">${STEPS.map((_,i)=>`<span class="${i<=S.step?'done':''}"></span>`).join('')}</div>
+      <div class="num">0${S.step+1}</div><h2>${s.title}</h2><div class="body">${s.text}</div>
+      <div class="callout"><b>Pièce concernée</b>${PARTS[s.part].name}</div>
+      <div class="actions"><button id="prev" ${S.step===0?'disabled':''}>← Précédent</button>
+      ${S.step<STEPS.length-1?'<button id="nx">Suivant →</button>':'<button id="go">Se tester →</button>'}</div>`;
+    if($('prev')) $('prev').onclick = () => { S.step--; render(); };
+    if($('nx')) $('nx').onclick = () => { S.step++; render(); };
+    if($('go')) $('go').onclick = () => document.querySelector('[data-mode=quiz]').click();
+  } else {
+    if(S.q >= QUIZ.length){
+      const score = S.answers.filter((a,i)=>a===QUIZ[i].a).length;
+      panel.innerHTML = `<div class="panel-k">Résultat</div><div class="score">${score} / ${QUIZ.length}</div>
+        <div class="body" style="margin:10px 0 18px">${score===QUIZ.length?'Parfait, vous connaissez le vaporisateur par cœur.':'Revoyez les pièces manquées dans « Explorer », puis retentez.'}</div>
+        <div class="actions"><button id="again">Recommencer</button></div>`;
+      $('again').onclick = () => { S.q=0; S.answers=[]; render(); };
+    } else {
+      const Q = QUIZ[S.q], done = S.answers[S.q] !== undefined;
+      panel.innerHTML = `<div class="panel-k">Se tester</div>
+        <div class="progress">${QUIZ.map((_,i)=>`<span class="${i<S.q||(i===S.q&&done)?'done':''}"></span>`).join('')}</div>
+        <h2>${Q.q}</h2>
+        <div class="answers">${Q.o.map(o=>`<button data-o="${o}" ${done?'disabled':''} class="${done&&o===Q.a?'ok':done&&o===S.answers[S.q]?'ko':''}">${PARTS[o].name}</button>`).join('')}</div>
+        ${done?`<div class="feedback">${S.answers[S.q]===Q.a?'✔ Exact. ':'✘ Pas tout à fait. '}${Q.why}</div><div class="actions"><button id="nq">${S.q<QUIZ.length-1?'Question suivante →':'Voir mon score →'}</button></div>`:''}`;
+      panel.querySelectorAll('.answers button').forEach(b => b.onclick = () => { S.answers[S.q]=+b.dataset.o; S.sel=Q.a; render(); });
+      if($('nq')) $('nq').onclick = () => { S.q++; render(); };
+    }
+  }
+  $('ctrl').style.display = S.mode==='quiz' ? 'none' : '';
+}
+
+/* ---------- Animation ---------- */
+const tmp = new THREE.Vector3(), camDir = new THREE.Vector3();
+const highlight = new THREE.Color(0xa2465f);
+function eachMat(obj, fn){ obj.traverse(o => { if(o.material && o !== mistPts && o !== tubeFill) fn(o.material, o); }); }
+const baseOpacity = new Map();
+Object.values(groups).forEach(g => eachMat(g, m => baseOpacity.set(m, m.opacity)));
+
+function resize(){ const w=stage.clientWidth, h=stage.clientHeight; renderer.setSize(w,h,false); camera.aspect=w/h; camera.updateProjectionMatrix(); }
+new ResizeObserver(resize).observe(stage); resize();
+
+const clock = new THREE.Clock();
+function loop(){
+  const dt = Math.min(clock.getDelta(), .05); S.t += dt;
+  controls.target.y = THREE.MathUtils.lerp(controls.target.y, S.mode==='action' ? 5.6 : 7.4, .08);
+  controls.update();
+
+  // plan de coupe face caméra
+  camDir.copy(camera.position).sub(controls.target); camDir.y = 0; camDir.normalize();
+  cutPlane.normal.copy(camDir).negate();
+  cutPlane.constant = S.cut > 0 ? THREE.MathUtils.lerp(3, 0, S.cut) : 100;
+
+  // explosion
+  ORDER.forEach(id => { const g = groups[id]; g.userData.cur = THREE.MathUtils.lerp(g.userData.cur ?? g.userData.explode, g.userData.explode*S.explode, .15); g.position.y = g.userData.cur; });
+
+  // action : press / ressort / remplissage / brume
+  let press = 0, springK = 1, fill = 0, spray = false;
+  const cyc = (S.t % 2.4) / 2.4;
+  if(S.mode==='action'){
+    groups.cap.visible = false;
+    const st = S.step;
+    if(st===0){ press = Math.sin(Math.min(cyc*2,1)*Math.PI/2); }
+    if(st===1){ press = 1; springK = 1 - .28*Math.sin(Math.min(cyc*1.6,1)*Math.PI/2); }
+    if(st===2){ press = 1; springK = .72; spray = true; }
+    if(st===3){ press = 1 - Math.sin(Math.min(cyc*1.6,1)*Math.PI/2); springK = .72 + .28*(1-press); }
+    if(st===4){ fill = Math.min(cyc*1.4,1); }
+  } else groups.cap.visible = true;
+  const pr = press*.28;
+  groups.act.position.y -= pr; pistonG.position.y = -pr;
+  springWrap.scale.y = springK; springWrap.position.y = 5.7*(1-springK);
+  tubeFill.visible = fill>0; tubeFill.scale.y = 4.5*fill; tubeFill.position.y = 1.0 + 2.25*fill;
+
+  mistPts.visible = spray;
+  if(spray){
+    for(let i=0;i<N;i++){
+      mistLife[i] += dt*1.3;
+      if(mistLife[i] > 1){ mistLife[i] = 0; mistPos.set([.66,8.35,0], i*3); mistVel[i].set(3+Math.random()*2.4, (Math.random()-.5)*1.6, (Math.random()-.5)*1.6); }
+      mistPos[i*3]+=mistVel[i].x*dt; mistPos[i*3+1]+=mistVel[i].y*dt; mistPos[i*3+2]+=mistVel[i].z*dt;
+      mistVel[i].multiplyScalar(.97);
+    }
+    mist.attributes.position.needsUpdate = true;
+  }
+
+  // surbrillance + isolement
+  ORDER.forEach((id,i) => {
+    const on = i===S.sel && S.mode!=='quiz' || (S.mode==='quiz' && S.answers[S.q]!==undefined && i===QUIZ[S.q]?.a);
+    const fade = S.mode==='explore' && S.isolate && i!==S.sel;
+    eachMat(groups[id], m => {
+      if(m.emissive) m.emissive.copy(highlight).multiplyScalar(on ? .18 + .1*Math.sin(S.t*4) : 0);
+      m.opacity = fade ? Math.min(.08, baseOpacity.get(m)) : baseOpacity.get(m);
+    });
+  });
+
+  // repères
+  const r = stage.getBoundingClientRect();
+  ORDER.forEach((id,i) => {
+    const [ar, ay] = ANCHORS[id];
+    const side = new THREE.Vector3().crossVectors(new THREE.Vector3(0,1,0), camDir).normalize();
+    tmp.set(0, ay, 0).addScaledVector(side, ar).add(groups[id].position).project(camera);
+    const m = markers[i];
+    m.style.left = ((tmp.x+1)/2*r.width + 26)+'px'; m.style.top = ((1-tmp.y)/2*r.height)+'px';
+    m.classList.toggle('on', i===S.sel && S.mode!=='quiz');
+    m.classList.toggle('seen', S.seen.has(i));
+    m.classList.toggle('hidden', S.mode==='quiz' || S.mode==='action' || (S.mode==='explore' && S.isolate && i!==S.sel));
+  });
+
+  renderer.render(scene, camera);
+  requestAnimationFrame(loop);
+}
+render(); loop();
+</script>
+</body>
+</html>

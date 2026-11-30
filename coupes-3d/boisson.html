@@ -1,0 +1,477 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="robots" content="noindex">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Démo 3D</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+  :root{--ink:#222;--muted:#777;--line:#ddd;--soft:#f5f5f5;--bg:#eee;--accent:#0f6b5c;--accent-soft:#dcefe9;--stage1:#fafafa;--stage2:#eee}
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--bg);font-family:Inter,system-ui,sans-serif;color:var(--ink);padding:24px}
+  .app{max-width:1060px;margin:0 auto;background:#fff;border:1px solid var(--line);border-radius:18px;overflow:hidden;box-shadow:0 10px 40px rgba(0,0,0,.06)}
+  .head{padding:26px 30px 14px;background:var(--soft)}
+  .kicker{font-size:11px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--accent)}
+  h1{margin:6px 0 2px;font-size:30px;letter-spacing:-.02em}
+  .sub{margin:0;color:var(--muted);font-size:14px}
+  .modes{display:flex;gap:6px;padding:14px 30px 18px;background:var(--soft);border-bottom:1px solid var(--line)}
+  button{font:inherit;cursor:pointer;border:1px solid var(--line);background:#fff;color:var(--ink);border-radius:9px;padding:9px 14px;font-size:14px;font-weight:500;transition:.15s}
+  button:hover:not(:disabled){border-color:var(--accent)}
+  button:disabled{opacity:.45;cursor:default}
+  .modes button{border:0;background:transparent;font-weight:600}
+  .modes button[aria-pressed="true"]{background:var(--ink);color:#fff}
+  .main{display:grid;grid-template-columns:1fr 330px;min-height:640px}
+  .view{padding:14px 18px 18px;background:linear-gradient(var(--stage1),var(--stage2))}
+  .view-top{display:flex;justify-content:space-between;font-size:12px;color:var(--muted)}
+  .stage{position:relative;height:470px;touch-action:none;overflow:hidden}
+  .stage canvas{display:block;width:100%;height:100%;cursor:grab}
+  .stage canvas:active{cursor:grabbing}
+  #lines{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+  #lines line{stroke:var(--ink);stroke-opacity:.22;stroke-width:1}
+  #lines line.on{stroke:var(--accent);stroke-opacity:1;stroke-width:1.6}
+  #lines circle{fill:var(--ink);fill-opacity:.35}
+  #lines circle.on{fill:var(--accent);fill-opacity:1}
+  .marker{position:absolute;width:30px;height:30px;margin:-15px 0 0 -15px;border-radius:50%;border:1px solid var(--line);background:#fff;font-size:12px;font-weight:700;display:grid;place-items:center;padding:0}
+  .marker.on{background:var(--ink);border-color:var(--ink);color:#fff;transform:scale(1.12)}
+  .marker.seen:not(.on){border-color:var(--accent);color:var(--accent)}
+  .hint{text-align:center;font-size:12px;color:var(--muted);margin:4px 0 10px}
+  .rot{display:flex;justify-content:center;align-items:center;gap:8px;margin-bottom:14px;flex-wrap:wrap}
+  .rot output{font-size:13px;min-width:44px;text-align:center;font-variant-numeric:tabular-nums}
+  .ctrl{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+  .ctrl label{display:flex;justify-content:space-between;font-size:12px;font-weight:600;margin-bottom:4px}
+  .ctrl label .v{color:var(--muted);font-weight:500}
+  input[type=range]{width:100%;accent-color:var(--accent)}
+  .panel{border-left:1px solid var(--line);padding:24px}
+  .panel-k{font-size:11px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--muted);margin-bottom:8px}
+  select{width:100%;font:inherit;font-size:14px;padding:8px 10px;border:1px solid var(--line);border-radius:9px;margin-bottom:22px;background:#fff;color:var(--ink)}
+  .num{font-size:40px;font-weight:500;color:var(--accent);line-height:1;display:flex;align-items:baseline;gap:10px}
+  .tag{font-size:13px;font-weight:600;background:var(--accent-soft);color:var(--accent);padding:4px 9px;border-radius:99px}
+  h2{font-size:20px;margin:8px 0 8px}
+  .body{font-size:14px;line-height:1.55;opacity:.85}
+  .callout{border-left:3px solid var(--accent);padding:4px 0 4px 12px;margin:16px 0 18px;font-size:13.5px;line-height:1.5}
+  .callout b{display:block;font-size:11px;letter-spacing:.06em;text-transform:uppercase;color:var(--accent);margin-bottom:4px}
+  .actions{display:flex;gap:8px;flex-wrap:wrap}
+  .progress{display:flex;gap:5px;margin:4px 0 18px}
+  .progress span{flex:1;height:4px;border-radius:2px;background:var(--line)}
+  .progress .done{background:var(--accent)}
+  .answers{display:flex;flex-direction:column;gap:8px;margin:18px 0 12px}
+  .answers button{text-align:left}
+  .answers button.ok{border-color:#3d8a5a;background:#e8f4ec;opacity:1}
+  .answers button.ko{border-color:#c25b5b;background:#fbeaea;opacity:1}
+  .feedback{font-size:13.5px;line-height:1.5;margin-bottom:16px}
+  .score{font-size:44px;font-weight:700;color:var(--accent)}
+  .foot{border-top:1px solid var(--line);padding:12px 30px;font-size:11.5px;color:var(--muted);display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap}
+  @media(max-width:820px){.main{grid-template-columns:1fr}.panel{border-left:0;border-top:1px solid var(--line)}.stage{height:400px}body{padding:0}.app{border-radius:0}.ctrl{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+<div class="app">
+  <header class="head"><div class="kicker" id="kicker"></div><h1 id="h1"></h1><p class="sub" id="sub"></p></header>
+  <nav class="modes">
+    <button data-mode="explore" aria-pressed="true">1. Explorer</button>
+    <button data-mode="action" aria-pressed="false">2. En action</button>
+    <button data-mode="quiz" aria-pressed="false">3. Se tester</button>
+  </nav>
+  <div class="main">
+    <section class="view">
+      <div class="view-top"><span id="view-name"></span><span id="seen"></span></div>
+      <div class="stage" id="stage"><svg id="lines"></svg></div>
+      <p class="hint" id="hint"></p>
+      <div class="rot">
+        <button id="left" aria-label="Tourner de 30 degrés vers la gauche">↶</button>
+        <output id="angle"></output>
+        <button id="right" aria-label="Tourner de 30 degrés vers la droite">↷</button>
+        <button id="tilt">Incliner</button>
+        <button id="extra" hidden></button>
+      </div>
+      <div class="ctrl" id="ctrl">
+        <div><label for="explode"><span id="explode-l"></span><span class="v" id="explode-v"></span></label><input type="range" id="explode" min="0" max="100" value="100"></div>
+        <div><label for="cut"><span id="cut-l"></span><span class="v" id="cut-v"></span></label><input type="range" id="cut" min="0" max="100" value="0"></div>
+      </div>
+    </section>
+    <section class="panel" id="panel"></section>
+  </div>
+  <footer class="foot"><span id="foot1"></span><span id="foot2"></span></footer>
+</div>
+<script type="importmap">
+{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/"}}
+</script>
+<script type="module">
+import * as THREE from 'three';
+import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
+/* Moteur commun des démos 3D « vue éclatée + coupe » (Meujesse Learning) */
+function lancer(cfg){
+  const $ = id => document.getElementById(id);
+  const { clamp, lerp } = THREE.MathUtils;
+  const PARTS = cfg.parts, STEPS = cfg.steps, QUIZ = cfg.quiz, n = PARTS.length, L = cfg.labels;
+  const pad = i => String(i+1).padStart(2,'0');
+
+  for(const [k,v] of Object.entries(cfg.theme)) document.documentElement.style.setProperty('--'+k, v);
+  document.title = cfg.title;
+  $('kicker').textContent = cfg.kicker; $('h1').textContent = cfg.h1; $('sub').textContent = cfg.sub;
+  $('hint').textContent = cfg.hint; $('foot1').textContent = cfg.foot; $('foot2').textContent = 'Démo réalisée par Meujesse Learning';
+  $('explode-l').textContent = L.explode; $('cut-l').textContent = L.cut;
+
+  /* ---------- Scène ---------- */
+  const stage = $('stage'), panel = $('panel'), svg = $('lines');
+  const renderer = new THREE.WebGLRenderer({antialias:true, alpha:true});
+  renderer.setPixelRatio(Math.min(devicePixelRatio,2));
+  renderer.localClippingEnabled = true;
+  renderer.toneMapping = THREE.ACESFilmicToneMapping;
+  stage.prepend(renderer.domElement);
+  const scene = new THREE.Scene();
+  scene.environment = new THREE.PMREMGenerator(renderer).fromScene(new RoomEnvironment(), 0.04).texture;
+  const camera = new THREE.PerspectiveCamera(30, 1, 0.1, 300);
+  const sun = new THREE.DirectionalLight(0xffffff, 1.5); sun.position.set(6,14,10); scene.add(sun);
+  scene.add(new THREE.HemisphereLight(0xffffff, 0xcccccc, 0.6));
+
+  const cutPlane = new THREE.Plane(new THREE.Vector3(0,0,-1), 1000), clips = [cutPlane];
+  function mat(color, o={}){
+    const m = new THREE.MeshPhysicalMaterial({color, roughness:o.rough??.4, metalness:o.metal??0, clearcoat:o.coat??0,
+      transparent:true, opacity:o.opacity??1, side:o.side??THREE.FrontSide, clippingPlanes:o.clip===false?[]:clips, depthWrite:o.depthWrite??true});
+    if(o.dyn) m.userData.dyn = true;
+    return m;
+  }
+  /* Une pièce = face extérieure + face intérieure (c'est elle qu'on voit quand on coupe) */
+  function piece(geo, color, o={}){
+    const g = new THREE.Group();
+    const back = new THREE.Mesh(geo, mat(o.cutColor ?? new THREE.Color(color).multiplyScalar(.7), {...o, side:THREE.BackSide, metal:0, coat:0}));
+    const front = new THREE.Mesh(geo, mat(color, o));
+    back.renderOrder = o.order ?? 0; front.renderOrder = (o.order ?? 0) + 1;
+    g.add(back, front); return g;
+  }
+
+  const S = {mode:'explore', sel:0, seen:new Set([0]), explode:1, ex:1, cut:0, cutS:0, isolate:false, step:0, q:0, answers:[], t:0};
+  const V = {yaw:cfg.view.yaw, pitch:cfg.view.pitch, dist:cfg.view.dist, tYaw:cfg.view.yaw, tPitch:cfg.view.pitch, tDist:cfg.view.dist,
+             target:new THREE.Vector3(...cfg.view.target), auto:cfg.view.auto ?? false};
+  const ctx = {scene, camera, S, V, mat, piece, clips, camDir:new THREE.Vector3(0,0,1), side:new THREE.Vector3(1,0,0)};
+  ctx.setSliders = (ex,cut) => setSliders(ex,cut);
+  const model = cfg.build(ctx);
+  model.groups.forEach(g => g.traverse(o => { const m = o.material; if(m){ m.userData.base = m.opacity; m.userData.baseDW = m.depthWrite; } }));
+
+  /* ---------- Rotation à la souris / au doigt ---------- */
+  const el = renderer.domElement; let drag = null;
+  el.addEventListener('pointerdown', e => { drag = {x:e.clientX, y:e.clientY}; V.auto = false; el.setPointerCapture(e.pointerId); });
+  el.addEventListener('pointermove', e => { if(!drag) return;
+    V.tYaw -= (e.clientX-drag.x)*.008; V.tPitch = clamp(V.tPitch + (e.clientY-drag.y)*.006, -.3, 1.35); drag = {x:e.clientX, y:e.clientY}; });
+  ['pointerup','pointercancel'].forEach(t => el.addEventListener(t, () => drag = null));
+  el.addEventListener('wheel', e => { e.preventDefault(); V.tDist = clamp(V.tDist*(1+e.deltaY*.001), cfg.view.min, cfg.view.max); }, {passive:false});
+  $('left').onclick = () => { V.auto = false; V.tYaw -= Math.PI/6; };
+  $('right').onclick = () => { V.auto = false; V.tYaw += Math.PI/6; };
+  $('tilt').onclick = () => { V.tPitch = V.tPitch > cfg.view.pitch + .2 ? cfg.view.pitch : cfg.view.pitch + .6; };
+  [].concat(cfg.extra || []).forEach(x => { const b = document.createElement('button'); b.textContent = x.label(S); b.onclick = () => { x.click(S); b.textContent = x.label(S); }; $('extra').before(b); });
+
+  /* ---------- Repères numérotés + traits ---------- */
+  const NS = 'http://www.w3.org/2000/svg';
+  const marks = PARTS.map((p,i) => {
+    const b = document.createElement('button'); b.className = 'marker'; b.textContent = i+1; b.setAttribute('aria-label', p.name);
+    b.onclick = () => select(i); stage.appendChild(b);
+    const line = document.createElementNS(NS,'line'), dot = document.createElementNS(NS,'circle'); dot.setAttribute('r', 3);
+    svg.append(line, dot); return {b, line, dot};
+  });
+
+  /* ---------- Interface ---------- */
+  function select(i){ S.sel = i; S.seen.add(i); if(S.mode !== 'explore'){ S.mode = 'explore'; applyMode(); } render(); }
+  function viewName(){ $('view-name').textContent = S.cut > 0 ? 'Vue en coupe' : S.explode > 0 ? 'Vue éclatée' : 'Vue d’ensemble'; }
+  $('explode').oninput = e => { S.explode = e.target.value/100; $('explode-v').textContent = e.target.value+' %'; viewName(); };
+  $('cut').oninput = e => { S.cut = e.target.value/100; $('cut-v').textContent = e.target.value+' %'; viewName(); };
+  function setSliders(ex, cut){ $('explode').value = ex; $('cut').value = cut; $('explode').oninput({target:$('explode')}); $('cut').oninput({target:$('cut')}); }
+  function applyMode(){ const m = cfg.modes[S.mode]; setSliders(m.explode, m.cut); }
+  document.querySelectorAll('.modes button').forEach(b => b.onclick = () => {
+    S.mode = b.dataset.mode; S.isolate = false;
+    if(S.mode === 'action') S.step = 0;
+    if(S.mode === 'quiz'){ S.q = 0; S.answers = []; }
+    applyMode(); render();
+  });
+
+  function render(){
+    document.querySelectorAll('.modes button').forEach(b => b.setAttribute('aria-pressed', b.dataset.mode === S.mode));
+    $('seen').textContent = S.mode === 'explore' ? `${S.seen.size} / ${n} explorés` : S.mode === 'action' ? `Étape ${S.step+1} / ${STEPS.length}` : `Question ${Math.min(S.q+1,QUIZ.length)} / ${QUIZ.length}`;
+    $('ctrl').style.display = S.mode === 'quiz' ? 'none' : '';
+    if(S.mode === 'explore'){
+      const p = PARTS[S.sel];
+      panel.innerHTML = `<div class="panel-k">${L.list}</div>
+        <select id="sel">${PARTS.map((x,i)=>`<option value="${i}" ${i===S.sel?'selected':''}>${i+1}. ${x.name}</option>`).join('')}</select>
+        <div class="num">${pad(S.sel)}${p.tag?`<span class="tag">${p.tag}</span>`:''}</div><h2>${p.name}</h2><div class="body">${p.body}</div>
+        <div class="callout"><b>${L.ex}</b>${p.ex}</div>
+        <div class="actions"><button id="iso">${S.isolate?'Tout afficher':'Isoler la pièce'}</button><button id="next">Suivant →</button></div>`;
+      $('sel').onchange = e => select(+e.target.value);
+      $('iso').onclick = () => { S.isolate = !S.isolate; render(); };
+      $('next').onclick = () => select((S.sel+1)%n);
+    } else if(S.mode === 'action'){
+      const s = STEPS[S.step]; S.sel = s.part;
+      panel.innerHTML = `<div class="panel-k">${L.steps}</div>
+        <div class="progress">${STEPS.map((_,i)=>`<span class="${i<=S.step?'done':''}"></span>`).join('')}</div>
+        <div class="num">${pad(S.step)}</div><h2>${s.title}</h2><div class="body">${s.text}</div>
+        <div class="callout"><b>${L.concerned}</b>${PARTS[s.part].name}</div>
+        <div class="actions"><button id="prev" ${S.step===0?'disabled':''}>← Précédent</button>
+        ${S.step<STEPS.length-1?'<button id="nx">Suivant →</button>':'<button id="go">Se tester →</button>'}</div>`;
+      $('prev').onclick = () => { S.step--; render(); };
+      if($('nx')) $('nx').onclick = () => { S.step++; render(); };
+      if($('go')) $('go').onclick = () => document.querySelector('[data-mode=quiz]').click();
+    } else if(S.q >= QUIZ.length){
+      const score = S.answers.filter((a,i)=>a===QUIZ[i].a).length;
+      panel.innerHTML = `<div class="panel-k">Résultat</div><div class="score">${score} / ${QUIZ.length}</div>
+        <div class="body" style="margin:10px 0 18px">${score===QUIZ.length?'Parfait, tout est acquis.':'Revoyez les éléments manqués dans « Explorer », puis retentez.'}</div>
+        <div class="actions"><button id="again">Recommencer</button></div>`;
+      $('again').onclick = () => { S.q = 0; S.answers = []; render(); };
+    } else {
+      const Q = QUIZ[S.q], done = S.answers[S.q] !== undefined;
+      panel.innerHTML = `<div class="panel-k">Se tester</div>
+        <div class="progress">${QUIZ.map((_,i)=>`<span class="${i<S.q||(i===S.q&&done)?'done':''}"></span>`).join('')}</div>
+        <h2>${Q.q}</h2>
+        <div class="answers">${Q.o.map(o=>`<button data-o="${o}" ${done?'disabled':''} class="${done&&o===Q.a?'ok':done&&o===S.answers[S.q]?'ko':''}">${PARTS[o].name}</button>`).join('')}</div>
+        ${done?`<div class="feedback">${S.answers[S.q]===Q.a?'✔ Exact. ':'✘ Pas tout à fait. '}${Q.why}</div><div class="actions"><button id="nq">${S.q<QUIZ.length-1?'Question suivante →':'Voir mon score →'}</button></div>`:''}`;
+      panel.querySelectorAll('.answers button').forEach(b => b.onclick = () => { S.answers[S.q] = +b.dataset.o; render(); });
+      if($('nq')) $('nq').onclick = () => { S.q++; render(); };
+    }
+  }
+
+  /* ---------- Boucle ---------- */
+  const hl = new THREE.Color(cfg.highlight), tmp = new THREE.Vector3();
+  function resize(){ const w = stage.clientWidth, h = stage.clientHeight; renderer.setSize(w,h,false); camera.aspect = w/h; camera.updateProjectionMatrix(); }
+  new ResizeObserver(resize).observe(stage); resize();
+  const clock = new THREE.Clock();
+  function loop(){
+    const raw = clock.getDelta(), dt = Math.min(raw, .05), sm = ctx.sm = 1 - Math.exp(-raw*8); S.t += dt;
+    S.ex = lerp(S.ex, S.explode, sm); S.cutS = lerp(S.cutS, S.cut, sm);
+
+    if(V.auto) V.tYaw += dt*.14;
+    V.yaw = lerp(V.yaw, V.tYaw, sm); V.pitch = lerp(V.pitch, V.tPitch, sm); V.dist = lerp(V.dist, V.tDist, sm);
+    ctx.camDir.set(Math.sin(V.yaw), 0, Math.cos(V.yaw)); ctx.side.set(Math.cos(V.yaw), 0, -Math.sin(V.yaw));
+    camera.position.set(Math.sin(V.yaw)*Math.cos(V.pitch), Math.sin(V.pitch), Math.cos(V.yaw)*Math.cos(V.pitch)).multiplyScalar(V.dist).add(V.target);
+    camera.lookAt(V.target);
+    const deg = Math.round(((V.tYaw*180/Math.PI)%360+360)%360/5)*5 % 360; $('angle').textContent = deg+'°';
+
+    const d = lerp(cfg.cut.from, cfg.cut.to, S.cutS), cutOn = S.cutS > .004;
+    if(cfg.cut.mode === 'x'){ cutPlane.normal.set(-1,0,0); cutPlane.constant = cutOn ? d : 1000; }
+    else { cutPlane.normal.copy(ctx.camDir).negate(); cutPlane.constant = cutOn ? d + ctx.camDir.dot(V.target) : 1000; }
+
+    model.update(dt);
+
+    const Q = QUIZ[S.q], answered = S.mode === 'quiz' && Q && S.answers[S.q] !== undefined;
+    model.groups.forEach((g,i) => {
+      const on = S.mode === 'quiz' ? answered && i === Q.a : i === S.sel;
+      const fade = S.mode === 'explore' && S.isolate && i !== S.sel;
+      g.traverse(o => { const m = o.material; if(!m || o.userData.noFx) return;
+        if(m.emissive) m.emissive.copy(hl).multiplyScalar(on ? .2 + .12*Math.sin(S.t*4) : 0);
+        if(fade){ m.opacity = Math.min(m.userData.dyn ? m.opacity : m.userData.base, .05); m.depthWrite = false; }
+        else { if(!m.userData.dyn) m.opacity = m.userData.base; m.depthWrite = m.userData.baseDW; }
+      });
+    });
+
+    const W = stage.clientWidth, H = stage.clientHeight, gap = Math.min(48, (H-90)/(n-1)), top = (H-gap*(n-1))/2;
+    marks.forEach((mk,i) => {
+      const show = S.hideMarks ? false : S.mode === 'explore' ? (!S.isolate || i === S.sel) : S.mode === 'action' ? i === S.sel : answered && i === Q.a;
+      const on = i === S.sel && S.mode !== 'quiz' || answered && i === Q.a;
+      const mx = W-26, my = top + i*gap;
+      model.anchor(i, tmp); tmp.project(camera);
+      const ax = (tmp.x+1)/2*W, ay = (1-tmp.y)/2*H;
+      mk.b.style.display = show ? '' : 'none'; mk.line.style.display = mk.dot.style.display = show ? '' : 'none';
+      mk.b.style.left = mx+'px'; mk.b.style.top = my+'px';
+      mk.b.classList.toggle('on', on); mk.b.classList.toggle('seen', S.seen.has(i));
+      mk.line.setAttribute('x1', ax); mk.line.setAttribute('y1', ay); mk.line.setAttribute('x2', mx-15); mk.line.setAttribute('y2', my);
+      mk.dot.setAttribute('cx', ax); mk.dot.setAttribute('cy', ay);
+      mk.line.classList.toggle('on', on); mk.dot.classList.toggle('on', on);
+    });
+
+    renderer.render(scene, camera);
+    requestAnimationFrame(loop);
+  }
+  applyMode(); render(); loop();
+}
+
+/* Une boisson pétillante aux fruits « éclatée » en ses ingrédients. */
+const PARTS = [
+  {name:'Arôme', tag:'≈ 0,1 %', body:'C’est le plus petit ingrédient en quantité : environ 1 gramme par litre. Et c’est lui qui signe le goût. Un arôme est un assemblage de molécules odorantes, naturelles ou de synthèse, composé par un aromaticien.', ex:'Sans l’arôme, la boisson serait sucrée et acide, mais on ne reconnaîtrait pas le fruit.'},
+  {name:'Base', tag:'≈ 10 %', body:'Du jus de fruits concentré et des extraits. La base donne le corps de la boisson, sa couleur et une partie de son goût.', ex:'C’est la base qui permet d’écrire « au jus de fruits » sur l’étiquette.'},
+  {name:'Sucre', tag:'≈ 10 %', body:'Environ 100 grammes par litre dans une recette classique. Le sucre apporte le goût sucré, mais aussi de la rondeur en bouche.', ex:'Quand on réduit le sucre, tout l’équilibre change : il faut retravailler l’arôme pour garder le même plaisir.'},
+  {name:'Acidifiant', tag:'≈ 0,3 %', body:'Le plus souvent de l’acide citrique, celui du citron. Il apporte la fraîcheur, équilibre le sucré et aide la boisson à se conserver.', ex:'Trop peu d’acidité, la boisson paraît plate et écœurante. Trop, elle pique.'},
+  {name:'Gaz carbonique', tag:'≈ 0,7 %', body:'Dissous sous pression dans la boisson, il forme les bulles à l’ouverture. Il donne le pétillant et le léger picotement en bouche.', ex:'Les bulles qui éclatent à la surface projettent des arômes vers le nez : le pétillant renforce le parfum de la boisson.'},
+  {name:'Eau', tag:'≈ 80 %', body:'L’ingrédient principal, de très loin. Elle est filtrée et traitée pour avoir un goût neutre, identique d’une usine à l’autre.', ex:'Une même recette peut changer de goût si l’eau change : c’est pour cela que les fabricants la traitent.'}
+];
+const STEPS = [
+  {part:4, title:'Vous ouvrez la bouteille', text:'La pression chute d’un coup. Le gaz dissous reprend sa forme de gaz : les bulles se forment et remontent.'},
+  {part:0, title:'Le nez arrive avant la bouche', text:'En éclatant à la surface, les bulles libèrent les molécules d’arôme, très volatiles. Vous sentez le fruit avant d’avoir bu.'},
+  {part:2, title:'Première gorgée : le sucré', text:'La langue détecte le sucre en premier. Il donne aussi de la rondeur à la boisson.'},
+  {part:3, title:'L’acidité réveille', text:'L’acidifiant équilibre le sucré, fait saliver et donne la sensation de fraîcheur.'},
+  {part:1, title:'Le fruit prend sa place', text:'La base apporte le corps, la couleur et le fond de goût du fruit.'},
+  {part:0, title:'Après la gorgée, l’arôme revient', text:'En avalant, les arômes remontent vers le nez par l’arrière de la bouche. Une grande partie de ce qu’on appelle « le goût » vient en réalité de l’odorat : c’est l’arôme qui laisse le souvenir.'}
+];
+const QUIZ = [
+  {q:'Quel ingrédient pèse le moins dans la boisson, mais signe son goût ?', a:0, o:[2,0,1], why:'L’arôme : environ 1 gramme par litre suffit.'},
+  {q:'Qu’est-ce qui donne le pétillant et aide les arômes à monter au nez ?', a:4, o:[5,3,4], why:'Le gaz carbonique : en éclatant, les bulles projettent les arômes vers le nez.'},
+  {q:'Quel ingrédient apporte la fraîcheur et équilibre le sucré ?', a:3, o:[3,1,5], why:'L’acidifiant, le plus souvent de l’acide citrique.'},
+  {q:'Un client veut réduire le sucre de sa recette. Quel ingrédient faut-il retravailler pour garder le même plaisir ?', a:0, o:[5,4,0], why:'L’arôme : c’est lui qui permet de rééquilibrer le goût quand le sucre baisse.'},
+  {q:'Quel ingrédient représente à lui seul environ 80 % de la boisson ?', a:5, o:[1,5,2], why:'L’eau, filtrée et traitée pour avoir un goût neutre.'}
+];
+
+lancer({
+  title:'Dans le verre · Comprendre une boisson en 3D',
+  kicker:'Connaissance produit · 10 min', h1:'Dans le verre.', sub:'Comprendre une boisson pétillante aux fruits, ingrédient par ingrédient',
+  hint:'Glissez pour tourner · Molette pour zoomer · Touchez un repère',
+  foot:'Recette type simplifiée. Proportions en ordres de grandeur, à valider avec le client.',
+  theme:{ink:'#2b1f14', muted:'#7d6a58', line:'#eee0d0', soft:'#fdf6ee', bg:'#f6ebdd', accent:'#c9541a', 'accent-soft':'#fbe6d8', stage1:'#fffaf4', stage2:'#f9eee0'},
+  highlight:0xff7a2e,
+  labels:{explode:'Séparer les ingrédients', cut:'Couper le verre', list:'Les 6 ingrédients', ex:'À dire au client', steps:'Une gorgée, étape par étape', concerned:'Ingrédient concerné'},
+  view:{yaw:.5, pitch:.22, dist:36, target:[0,6.9,0], auto:true, min:16, max:60},
+  cut:{mode:'camera', from:2.4, to:0},
+  modes:{explore:{explode:100,cut:0}, action:{explode:0,cut:0}, quiz:{explode:100,cut:0}},
+  extra:[{label:S => S.real ? 'Proportions lisibles' : 'Proportions réelles', click:S => { S.real = !S.real; }},
+         {label:() => 'Verser à nouveau', click:S => { if(S.mode !== 'explore') document.querySelector('[data-mode=explore]').click(); S.pourAgain = true; }}],
+  parts:PARTS, steps:STEPS, quiz:QUIZ,
+
+  build(ctx){
+    const {scene, piece, mat, S, V, side, clips} = ctx;
+    const {lerp, smoothstep, clamp} = THREE.MathUtils;
+    const R = 1.9, Y0 = .6, GAP = 1;
+    const LEG  = [.7, 1.2, 1.2, .7, .8, 2.4];          // hauteurs « lisibles »
+    const REAL = [.02, .7, .7, .03, .05, 5.5];         // hauteurs en proportions réelles
+    const OWN  = [0xd6336c, 0xf07f13, 0xfbfbf7, 0xf2e25a, 0xb9e0f1, 0x6fbde8];
+    const OP   = [.95, .93, .96, .88, .42, .6];
+    const MIX = new THREE.Color(0xf39a2b), c = new THREE.Color();
+    const cy = [], hh = [];
+
+    const groups = PARTS.map((p,i) => {
+      // paroi ouverte + deux disques : les disques ne se voient que quand les ingrédients sont séparés
+      const g = piece(new THREE.CylinderGeometry(R,R,1,72,1,true), OWN[i], {opacity:OP[i], rough:i===2?.9:.15, dyn:true});
+      [.5,-.5].forEach(y => { const d = new THREE.Mesh(new THREE.CircleGeometry(R,72), mat(OWN[i], {opacity:OP[i], rough:i===2?.9:.15, dyn:true, side:THREE.DoubleSide}));
+        d.rotation.x = -Math.PI/2; d.position.y = y; g.add(d); });
+      scene.add(g); return g;
+    });
+
+    // Le verre
+    const P = (r,y) => new THREE.Vector2(r,y);
+    const glass = piece(new THREE.LatheGeometry([P(0,0),P(2.15,0),P(2.2,.1),P(2.2,8.9),P(2.02,8.9),P(2.02,.5),P(0,.5)],72), 0xeaf3f4,
+      {opacity:.3, rough:.05, coat:1, depthWrite:false, cutColor:0xd2e2e5, order:10});
+    scene.add(glass);
+    const shadow = new THREE.Mesh(new THREE.CircleGeometry(3.2,48), new THREE.MeshBasicMaterial({color:0x7a5a3a, transparent:true, opacity:.08}));
+    shadow.rotation.x = -Math.PI/2; shadow.position.y = -.01; scene.add(shadow);
+
+    // Les bulles
+    const NB = 150, bPos = new Float32Array(NB*3), bF = [], bA = [], bR = [], bV = [];
+    for(let i=0;i<NB;i++){ bF.push(Math.random()); bA.push(Math.random()*6.28); bR.push(Math.sqrt(Math.random())*1.7); bV.push(.1+Math.random()*.25); }
+    const bGeo = new THREE.BufferGeometry(); bGeo.setAttribute('position', new THREE.BufferAttribute(bPos,3));
+    const bubbles = new THREE.Points(bGeo, new THREE.PointsMaterial({color:0xffffff, size:.13, transparent:true, opacity:.9, clippingPlanes:clips, depthWrite:false}));
+    bubbles.renderOrder = 5; scene.add(bubbles);
+
+    // Les particules de l'ingrédient suivi en mode « En action »
+    const NT = 170, tPos = new Float32Array(NT*3), tF = [], tA = [], tR = [];
+    for(let i=0;i<NT;i++){ tF.push(Math.random()); tA.push(Math.random()*6.28); tR.push(Math.sqrt(Math.random())*1.6); }
+    const tGeo = new THREE.BufferGeometry(); tGeo.setAttribute('position', new THREE.BufferAttribute(tPos,3));
+    const tracer = new THREE.Points(tGeo, new THREE.PointsMaterial({color:0xffffff, size:.2, transparent:true, opacity:.95, depthTest:false}));
+    tracer.renderOrder = 50; scene.add(tracer);
+
+    // ----- Le versement : bouteille, filet, niveau qui monte, surface qui ondule -----
+    const bottle = piece(new THREE.LatheGeometry([P(0,0),P(1,0),P(1,3),P(.36,4.3),P(.36,5),P(0,5)],48), 0xe8842a, {opacity:.82, rough:.08, coat:1, clip:false});
+    bottle.rotation.z = 2.094; scene.add(bottle);
+    const SEG = 60, RAD = 10;
+    const stream = new THREE.Mesh(new THREE.TubeGeometry(new THREE.CatmullRomCurve3([new THREE.Vector3(.3,12.1,0), new THREE.Vector3(.08,11.6,0), new THREE.Vector3(0,10.8,0), new THREE.Vector3(0,6,0), new THREE.Vector3(0,.7,0)]), SEG, .15, RAD),
+      mat(0xf39a2b, {opacity:.95, rough:.1, coat:1}));
+    scene.add(stream);
+    const sGeo = new THREE.RingGeometry(.001, R*.995, 64, 12); sGeo.rotateX(-Math.PI/2);
+    const surface = new THREE.Mesh(sGeo, mat(0xf7a93c, {rough:.1, coat:1, side:THREE.DoubleSide}));
+    surface.renderOrder = 4; scene.add(surface);
+    const sPos = sGeo.attributes.position;
+    let pouring = false, pT = 0, fill = 1, amp = 0, first = true;
+    const startPour = () => { pouring = true; pT = 0; S.isolate = false; S.hideMarks = true; ctx.setSliders(0,0); S.ex = 0; };
+
+    // ----- Le ballottement : le liquide réagit quand on tourne ou qu'on incline la vue -----
+    const slosh = {x:0, z:0, vx:0, vz:0, yaw:V.yaw, pitch:V.pitch, wy:0, wp:0};
+
+    S.real = false; let realS = 0, actK = 0;
+
+    return {
+      groups,
+      anchor(i,out){ return out.copy(side).multiplyScalar(R).setY(cy[i]); },
+      update(dt){
+        if(first || S.pourAgain){ first = false; S.pourAgain = false; if(S.mode === 'explore') startPour(); }
+        let head = 0, tail = 0, bIn = 0;
+        if(pouring){
+          pT += dt;
+          fill = smoothstep(pT, .9, 3.9); head = clamp((pT-.6)/.3, 0, 1); tail = clamp((pT-3.9)/.3, 0, 1);
+          bIn = smoothstep(pT, 0, .6) - smoothstep(pT, 4.2, 4.8);
+          if(S.mode !== 'explore'){ pouring = false; S.hideMarks = false; }
+          else if(pT > 5.3){ pouring = false; S.hideMarks = false; ctx.setSliders(100,0); }
+        } else fill = 1;
+        bottle.visible = bIn > .001; bottle.position.set(4.63 + (1-bIn)*5, 14.6 + (1-bIn)*5, 0);
+        const i0 = Math.floor(tail*SEG), i1 = Math.floor(head*SEG);
+        stream.visible = pouring && i1 > i0; stream.geometry.setDrawRange(i0*RAD*6, (i1-i0)*RAD*6);
+        amp = lerp(amp, pouring && head >= 1 && tail < 1 ? .13 : 0, Math.min(dt*2.5, 1));
+
+        realS = lerp(realS, S.real ? 1 : 0, ctx.sm);
+        actK = lerp(actK, S.mode === 'action' ? 1 : 0, ctx.sm);
+        const k = smoothstep(S.ex, 0, .35);
+        let y = Y0;
+        for(let i=5;i>=0;i--){
+          const h = lerp(LEG[i], REAL[i], realS) * Math.max(fill, .0005);
+          groups[i].visible = fill > .002;
+          groups[i].scale.y = h; groups[i].position.y = cy[i] = y + h/2; hh[i] = h; y += h + GAP*S.ex;
+          groups[i].children.forEach((m,j) => {
+            c.set(OWN[i]); if(j === 0) c.multiplyScalar(.82);
+            m.material.color.copy(MIX).lerp(c, k);
+            m.material.opacity = lerp(lerp(.9, .5, actK), OP[i], k) * (j >= 2 ? k : 1);
+          });
+        }
+        glass.children.forEach(m => m.material.opacity = lerp(.3, .1, k));
+        // surface du liquide mélangé, avec ses ondulations pendant qu'on verse
+        surface.visible = fill > .002 && k < .98;
+        surface.position.y = cy[0] + hh[0]/2 + .01;
+        surface.material.opacity = (1-k) * lerp(.95, .5, actK);
+        // ressort amorti : une rotation ou une inclinaison brusque pousse le liquide, puis il revient en oscillant
+        const sdt = Math.max(dt, .004), ry = (V.yaw - slosh.yaw)/sdt, rp = (V.pitch - slosh.pitch)/sdt; slosh.yaw = V.yaw; slosh.pitch = V.pitch;
+        slosh.wy = lerp(slosh.wy, ry, Math.min(dt*1.5, 1)); slosh.wp = lerp(slosh.wp, rp, Math.min(dt*1.5, 1));
+        const fy = clamp((ry - slosh.wy)*2.6, -8, 8), fp = clamp((rp - slosh.wp)*3.4, -8, 8);
+        slosh.vx += (-55*slosh.x - 3.2*slosh.vx + side.x*fy + ctx.camDir.x*fp)*dt;
+        slosh.vz += (-55*slosh.z - 3.2*slosh.vz + side.z*fy + ctx.camDir.z*fp)*dt;
+        slosh.x = clamp(slosh.x + slosh.vx*dt, -.11, .11); slosh.z = clamp(slosh.z + slosh.vz*dt, -.11, .11);
+        if(!isFinite(slosh.x + slosh.z + slosh.vx + slosh.vz + slosh.wy + slosh.wp)) slosh.x = slosh.z = slosh.vx = slosh.vz = slosh.wy = slosh.wp = 0;
+        const moving = Math.abs(slosh.x) + Math.abs(slosh.z) + Math.abs(slosh.vx) + Math.abs(slosh.vz) > .002;
+        const rip = amp + Math.min(Math.hypot(slosh.vx, slosh.vz)*.06, .05);
+        if(rip > .002 || moving || surface.userData.wavy){
+          for(let v=0; v<sPos.count; v++){ const x = sPos.getX(v), z = sPos.getZ(v), r = Math.hypot(x,z);
+            sPos.setY(v, x*slosh.x + z*slosh.z + rip*(Math.sin(r*5 - S.t*11)*.6 + Math.sin(x*3 + S.t*7)*.4)*(1 - .5*r/R)); }
+          sPos.needsUpdate = true; sGeo.computeVertexNormals(); surface.userData.wavy = rip > .002 || moving;
+        }
+        // en vue éclatée, chaque couche tangue un peu, avec un léger retard d'une couche à l'autre
+        groups.forEach((g,i) => { const w = k*(1.2 + i*.12); g.rotation.z = slosh.x*w; g.rotation.x = -slosh.z*w; });
+        V.target.y = lerp(4.6, 6.9, S.ex);
+
+        // bulles : dans tout le verre quand la boisson est mélangée, dans la couche « gaz » quand elle est séparée
+        const b0 = lerp(Y0, cy[4]-hh[4]/2, k), b1 = lerp(Y0+7, cy[4]+hh[4]/2, k);
+        const fast = pouring || (S.mode === 'action' && S.step === 0) ? 3 : 1;
+        for(let i=0;i<NB;i++){
+          bF[i] += dt*bV[i]*fast; if(bF[i] > 1) bF[i] -= 1;
+          bPos[i*3] = Math.cos(bA[i])*bR[i]; bPos[i*3+1] = lerp(b0,b1,bF[i]); bPos[i*3+2] = Math.sin(bA[i])*bR[i];
+        }
+        bGeo.attributes.position.needsUpdate = true;
+        bubbles.material.color.set(0xffffff).lerp(c.set(0x3f9fd0), k);
+        bubbles.visible = fill > .05 && !(S.mode === 'explore' && S.isolate && S.sel !== 4);
+
+        // particules de l'ingrédient suivi
+        tracer.visible = S.mode === 'action';
+        if(tracer.visible){
+          const part = STEPS[S.step].part, rise = part === 0 || part === 4;
+          tracer.material.color.set(part === 2 ? 0xffffff : part === 4 ? 0xe8f7ff : OWN[part]);
+          for(let i=0;i<NT;i++){
+            if(rise){
+              tF[i] += dt*.22; if(tF[i] > 1) tF[i] -= 1;
+              const spread = tF[i] > .62 ? 1 + (tF[i]-.62)*3.5 : 1;
+              tPos[i*3] = Math.cos(tA[i])*tR[i]*spread; tPos[i*3+1] = Y0 + tF[i]*11.5; tPos[i*3+2] = Math.sin(tA[i])*tR[i]*spread;
+            } else {
+              tA[i] += dt*.7;
+              tPos[i*3] = Math.cos(tA[i])*tR[i]; tPos[i*3+1] = Y0 + .2 + tF[i]*6.6 + Math.sin(S.t*1.5+i)*.15; tPos[i*3+2] = Math.sin(tA[i])*tR[i];
+            }
+          }
+          tGeo.attributes.position.needsUpdate = true;
+        }
+      }
+    };
+  }
+});
+
+</script>
+</body>
+</html>

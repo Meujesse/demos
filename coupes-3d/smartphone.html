@@ -5,6 +5,7 @@
 <meta name="robots" content="noindex">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Démo 3D</title>
+<link rel="icon" href="data:,">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
 <style>
@@ -111,7 +112,7 @@ function lancer(cfg){
   for(const [k,v] of Object.entries(cfg.theme)) document.documentElement.style.setProperty('--'+k, v);
   document.title = cfg.title;
   $('kicker').textContent = cfg.kicker; $('h1').textContent = cfg.h1; $('sub').textContent = cfg.sub;
-  $('hint').textContent = cfg.hint; $('foot1').textContent = cfg.foot; $('foot2').textContent = 'Démo réalisée par Meujesse Learning';
+  $('hint').textContent = matchMedia('(pointer:coarse)').matches ? 'Glissez pour tourner · Touchez un repère' : cfg.hint; $('foot1').textContent = cfg.foot; $('foot2').textContent = 'Démo réalisée par Meujesse Learning';
   $('explode-l').textContent = L.explode; $('cut-l').textContent = L.cut;
 
   /* ---------- Scène ---------- */
@@ -188,7 +189,7 @@ function lancer(cfg){
 
   function render(){
     document.querySelectorAll('.modes button').forEach(b => b.setAttribute('aria-pressed', b.dataset.mode === S.mode));
-    $('seen').textContent = S.mode === 'explore' ? `${S.seen.size} / ${n} explorés` : S.mode === 'action' ? `Étape ${S.step+1} / ${STEPS.length}` : `Question ${Math.min(S.q+1,QUIZ.length)} / ${QUIZ.length}`;
+    $('seen').textContent = S.mode === 'explore' ? `${S.seen.size} / ${n} explorés` : S.mode === 'action' ? `Étape ${S.step+1} / ${STEPS.length}` : (S.q >= QUIZ.length ? 'Terminé' : `Question ${S.q+1} / ${QUIZ.length}`);
     $('ctrl').style.display = S.mode === 'quiz' ? 'none' : '';
     if(S.mode === 'explore'){
       const p = PARTS[S.sel];
@@ -196,7 +197,7 @@ function lancer(cfg){
         <select id="sel">${PARTS.map((x,i)=>`<option value="${i}" ${i===S.sel?'selected':''}>${i+1}. ${x.name}</option>`).join('')}</select>
         <div class="num">${pad(S.sel)}${p.tag?`<span class="tag">${p.tag}</span>`:''}</div><h2>${p.name}</h2><div class="body">${p.body}</div>
         <div class="callout"><b>${L.ex}</b>${p.ex}</div>
-        <div class="actions"><button id="iso">${S.isolate?'Tout afficher':'Isoler la pièce'}</button><button id="next">Suivant →</button></div>`;
+        <div class="actions"><button id="iso">${S.isolate?'Tout afficher':(L.isolate||'Isoler la pièce')}</button><button id="next">Suivant →</button></div>`;
       $('sel').onchange = e => select(+e.target.value);
       $('iso').onclick = () => { S.isolate = !S.isolate; render(); };
       $('next').onclick = () => select((S.sel+1)%n);
@@ -230,7 +231,7 @@ function lancer(cfg){
   }
 
   /* ---------- Boucle ---------- */
-  const hl = new THREE.Color(cfg.highlight), tmp = new THREE.Vector3();
+  const own = cfg.highlight === 'own', hl = new THREE.Color(own ? 0xffffff : cfg.highlight), tmp = new THREE.Vector3();
   function resize(){ const w = stage.clientWidth, h = stage.clientHeight; renderer.setSize(w,h,false); camera.aspect = w/h; camera.updateProjectionMatrix(); }
   new ResizeObserver(resize).observe(stage); resize();
   const clock = new THREE.Clock();
@@ -256,7 +257,7 @@ function lancer(cfg){
       const on = S.mode === 'quiz' ? answered && i === Q.a : i === S.sel;
       const fade = S.mode === 'explore' && S.isolate && i !== S.sel;
       g.traverse(o => { const m = o.material; if(!m || o.userData.noFx) return;
-        if(m.emissive) m.emissive.copy(hl).multiplyScalar(on ? .2 + .12*Math.sin(S.t*4) : 0);
+        if(m.emissive) m.emissive.copy(own ? m.color : hl).multiplyScalar(on ? (own ? .3 + .18*Math.sin(S.t*4) : .2 + .12*Math.sin(S.t*4))*(model.hl ? model.hl(i) : 1) : 0);
         if(fade){ m.opacity = Math.min(m.userData.dyn ? m.opacity : m.userData.base, .05); m.depthWrite = false; }
         else { if(!m.userData.dyn) m.opacity = m.userData.base; m.depthWrite = m.userData.baseDW; }
       });

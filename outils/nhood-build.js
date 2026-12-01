@@ -100,5 +100,48 @@ NB.quizWin = async (pop, o) => { await NB.sel(pop, 1400); const f = re => pop.or
   return { nw, hb }; };
 NB.levWin = async (pop, o) => { await NB.sel(pop, 1300); const tx = pop.orderedItems.filter(i => i.type === 'text' && i.data.LayerTitle === 'levier-texte').sort((a, b) => H.Y(a) - H.Y(b)); const tag = pop.orderedItems.find(i => i.type === 'text' && /^nom-LEVIER/.test(i.data.LayerTitle || '')); NB.setText(tag, o.tag); NB.setText(tx[0], NB.typo(o.titre)); NB.setText(tx[1], NB.typo(o.pourquoi)); NB.setText(tx[2], NB.typo(o.pratique)); const cl = pop.orderedItems.find(i => i.type === 'text' && i.data.LayerTitle === 'fermer-fenetre'); if (o.close) NB.setText(cl, o.close); await wait(900); return tx.map(t => Math.round(NB.realH(t))); };
 NB.popReveal = (it, revealIds, popId) => H.act(it, 'click', { type: 'parallel', interactivityActions: [H.reveal(revealIds), { refId: G.nid(), type: 'slidePopup', targetSlideId: popId }] });
+
+// ---------- pages spéciales
+// image posée (vignette) : dépôt du fichier puis mise en place
+NB.img = async (s, url, x, y, w, h, lt) => { const blob = H.bgCache[url] || (H.bgCache[url] = await (await fetch(url)).blob()); const neo = await H.drop(s, new File([blob], url.split('/').pop(), { type: blob.type || 'image/png' })); if (!neo) return null; U(() => { neo.data.setPosition(x + 'px', y + 'px'); neo.data.setSize(w + 'px', h + 'px'); neo.data.LayerTitle = lt || 'vignette'; neo.data.EffectIn = 'none'; neo.data.setZIndex(String(Number(s.highestZIndex || 40) + 1)); }); return neo; };
+// pastille numérotée qui ouvre une fenêtre et laisse une coche ; la dernière révèle aussi le bouton de suite
+NB.pastille = (s, n, x, y, popId, extraReveal, delay, small) => { const P = small ? NB.P.plus[n] : NB.P.pastille[n]; const sz = small ? 34 : 54; const pa = NB.add(s, P, { LayerTitle: (small ? 'plus-levier-' : 'pastille-') + n, Name: 'pastille-' + n }); const vu = NB.add(s, small ? NB.P.vuLev : NB.P.vu, { LayerTitle: (small ? 'vu-levier-' : 'vu-') + n, Name: 'vu-' + n }); U(() => { pa.data.setPosition(x + 'px', y + 'px'); vu.data.setPosition(x + 'px', y + 'px'); pa.data.setSize(sz + 'px', sz + 'px'); vu.data.setSize(sz + 'px', sz + 'px'); }); NB.anim(pa, small ? 'fade-in' : 'bounce-in-fwd', delay); NB.anim(vu, 'fade-in', 0); NB.popReveal(pa, [vu.data.Id].concat(extraReveal || []), popId); H.pop(vu, popId); return { pa, vu }; };
+// grille de cartes (une personne par ligne) : vignette, étiquette, texte, pastille numérotée
+NB.grille = async (sp, order, tags) => { const s = H.dup(NB.pg('_vide').data.Id, sp.name, order); NB.ids[sp.k] = s.data.Id; await NB.sel(s, 1600); if (sp.img) await H.setBg(s, NB.base + sp.img + '.jpg'); NB.voile(s);
+  const lx = 32, lw = 400; const bs = (sp.b || []).map(([t, text], n) => NB.mkBulle(s, { id: 'b' + (n + 1), x: lx, w: lw, tag: t ? (tags[t] || t) : '', text: NB.typo(text), lt: n ? 'texte-' + (n + 1) : null }));
+  const rx = sp.rx || 470, rw = sp.rw || 698; const rows = sp.cards.map((c, n) => NB.mkBulle(s, { id: 'r' + (n + 1), x: rx, w: rw, tag: c.nom, text: NB.typo(c.q || c.t || ''), lt: 'ligne-' + (n + 1), padL: 84, padR: 64, minH: 90 }));
+  const nx = NB.addGroup(s, NB.P.nav, lx + 28, 900, 'continuer-grille'); NB.btnLabel(s, nx, NB.typo(sp.next[0]));
+  await wait(1400); for (const b of bs.concat(rows)) await NB.widow(b.body);
+  let y = 26, d = 0.3; bs.forEach((b, n) => { y += b.o.tag ? 32 : 0; NB.placeBulle(b, y, d); y = b.bas + 14; d += 0.9; });
+  NB.btnFit(s, nx, 200); NB.pos(nx, lx + 28, y + 8); NB.animGroup(s, nx, 'fade-in-bottom', 0); NB.wires.push([s.data.Id, nx.data.Id, sp.next[1]]);
+  let ry = sp.ry || 58; const pitch = sp.pitch || 132; const warn = [];
+  for (let n = 0; n < rows.length; n++) { const b = rows[n], c = sp.cards[n]; NB.placeBulle(b, ry, 0.5 + n * 0.25, 'fade-in'); const last = n === rows.length - 1; NB.pastille(s, n + 1, rx + rw - 68, ry + Math.round((b.h - 54) / 2), NB.wins[c.win], last ? [nx.data.Id] : [], 0.9 + n * 0.25);
+    if (c.img) { const im = await NB.img(s, NB.base + c.img + '-rond.png', rx + 16, ry + Math.round((b.h - 68) / 2), 68, 68, 'vignette-' + (n + 1)); if (!im) warn.push('vignette ' + c.img); else NB.anim(im, 'fade-in', 0.5 + n * 0.25); }
+    ry = b.bas + (pitch - b.h > 40 ? pitch - b.h : 42); }
+  if (ry - 42 > 660) warn.push('lignes trop basses ' + ry); H.fast(s); return { id: s.data.Id, warn }; };
+// page des leviers : liste numérotée sur un tableau, chaque numéro ouvre sa fenêtre
+NB.leviers = async (sp, order, tags) => { const s = H.dup(NB.pg('_vide').data.Id, sp.name, order); NB.ids[sp.k] = s.data.Id; await NB.sel(s, 1600); if (sp.img) await H.setBg(s, NB.base + sp.img + '.jpg');
+  const b = NB.mkBulle(s, { id: 'b1', x: sp.ix || 16, w: sp.iw || 226, tag: sp.tag || '', text: NB.typo(sp.b[0][1]) }); const nx = NB.addGroup(s, NB.P.nav, 16, 900, 'continuer-leviers'); NB.btnLabel(s, nx, NB.typo(sp.next[0]));
+  const bx = sp.bx || 276, by = sp.by || 93, pitch = sp.pitch || 58; const rows = sp.leviers.map((l, n) => { const t = NB.add(s, NB.P.paper, { LayerTitle: 'paperboard-levier-' + (n + 1), Content: NB.content(NB.P.paper.data.Content, NB.typo(l[0])), TextMessage: NB.typo(l[0]) }); NB.pos(t, bx + 42, by + 1 + n * pitch, sp.tw || 380, 30); NB.anim(t, 'fade-in', 0.5 + n * 0.2); return t; });
+  await wait(1300); await NB.widow(b.body); NB.placeBulle(b, (sp.iy || 40) + (b.o.tag ? 32 : 0), 0.3); NB.btnFit(s, nx, 200); NB.pos(nx, 16, 533); NB.animGroup(s, nx, 'fade-in-bottom', 0); NB.wires.push([s.data.Id, nx.data.Id, sp.next[1]]);
+  const warn = []; rows.forEach((t, n) => { if (NB.natW(t) > px(t.data.Size.Width)) warn.push('levier trop long : ' + TX(t)); const last = n === rows.length - 1; NB.pastille(s, n + 1, bx, by + n * pitch, NB.wins['l' + (n + 1)], last ? [nx.data.Id] : [], 0.6 + n * 0.2, true); });
+  if (sp.note) NB.carnet(s, NB.notes[sp.note], 0.4); H.fast(s); return { id: s.data.Id, warn }; };
+// page de fin : réplique, notification (suspense), réaction, résumé, deux boutons
+NB.fin = async (sp, order, tags) => { const s = H.dup(NB.pg('_vide').data.Id, sp.name, order); NB.ids[sp.k] = s.data.Id; await NB.sel(s, 1600); if (sp.img) await H.setBg(s, NB.base + sp.img + '.jpg');
+  const x = sp.x || 32, w = sp.w || 540; const b1 = NB.mkBulle(s, { id: 'b1', x, w, tag: tags[sp.b[0][0]] || sp.b[0][0], text: NB.typo(sp.b[0][1]) });
+  const toast = NB.mkBulle(s, { id: 'suite', x: sp.tx || x, w: sp.tw || w, tag: '', text: NB.typo(sp.toast[1]), lt: 'suite-texte' }); const tt = NB.add(s, NB.P.nom, { LayerTitle: 'nom-suite', Content: NB.content(NB.P.nom.data.Content, sp.toast[0], 'rgb(0, 153, 68)'), TextMessage: sp.toast[0] });
+  const b2 = NB.mkBulle(s, { id: 'suite2', x, w, tag: tags[sp.suite[0]] || sp.suite[0], text: NB.typo(sp.suite[1]), lt: 'suite2-texte' }); const rs = NB.mkBulle(s, { id: 'resume', x, w, tag: '', text: NB.typo(sp.resume), lt: 'texte-resume' });
+  const g1 = NB.addGroup(s, NB.P.nav, x, 900); NB.btnLabel(s, g1, NB.typo(sp.revoir[0])); const g2 = NB.addGroup(s, NB.P.green, x, 900); NB.btnLabel(s, g2, 'Terminer cette séquence');
+  await wait(1400); for (const b of [b1, toast, b2, rs]) await NB.widow(b.body);
+  let y = 58; NB.placeBulle(b1, y, 0.3); y = b1.bas + 14;
+  // la notification : carte un peu plus haute, l'étiquette verte est écrite dedans
+  toast.o.minH = 0; NB.placeBulle(toast, y, 1.5, 'bounce-in-fwd'); const th = toast.h + 22; NB.pos(toast.card, toast.o.x, y, toast.o.w, th); NB.pos(toast.body, toast.o.x + 28, y + 42, toast.o.w - 56, th - 64); NB.pos(tt, toast.o.x + 28, y + 16, toast.o.w - 56, 20); NB.anim(tt, 'bounce-in-fwd', 1.5); U(() => { tt.data.setZIndex(String(Number(s.highestZIndex) + 1)); }); y += th + 15;
+  y += 32; NB.placeBulle(b2, y, 2.4); y = b2.bas + 14; NB.placeBulle(rs, y, 3.4); y = rs.bas + 18;
+  const w1 = NB.btnFit(s, g1, 200); NB.btnFit(s, g2, 200); NB.pos(g1, x, y); NB.pos(g2, x + w1 + 16, y); NB.animGroup(s, g1, 'fade-in-bottom', 4.2); NB.animGroup(s, g2, 'fade-in-bottom', 4.6); NB.wires.push([s.data.Id, g1.data.Id, sp.revoir[1]]); NB.wires.push([s.data.Id, g2.data.Id, '_badge']);
+  H.fast(s); return { id: s.data.Id, y: y + 52, warn: y + 52 > 585 ? ['boutons trop bas ' + (y + 52)] : [] }; };
+NB.badge = (seq, o) => { const s = G.slides().find(x => /^Fin de séquence/.test(x.data.Name)); U(() => { s.data.Name = 'Fin de séquence ' + seq; }); NB.ids._badge = s.data.Id; const tx = s.orderedItems.filter(i => i.type === 'text' && !i.data.IdGroup); const f = re => tx.find(i => re.test(TX(i)));
+  NB.setText(f(/TERMINÉE/), 'SÉQUENCE ' + seq + ' TERMINÉE'); NB.setText(f(/^Bravo/), 'Bravo, ton ' + o.ordinal + ' badge\nest à toi !'); NB.setText(f(/ comme /), NB.typo(o.texte)); NB.setText(f(/TA COLLECTION/), 'TA COLLECTION · ' + seq + ' / 8');
+  s.orderedItems.filter(i => i.type === 'rich-content' && /nhooders\.html/.test(i.data.Source || '')).forEach(rc => U(() => { rc.data.Source = rc.data.Source.replace(/([?&])n=\d+/, '$1n=' + seq).replace(/([?&])v=\d+/, '$1v=7'); if (rc.data.originalUrl) rc.data.originalUrl = rc.data.originalUrl.replace(/([?&])n=\d+/, '$1n=' + seq).replace(/([?&])v=\d+/, '$1v=7'); if (/^badge-/.test(rc.data.LayerTitle || '')) rc.data.LayerTitle = 'badge-' + o.lettre.toLowerCase(); })); return s.data.Id; };
+NB.accueil = (seq, titre, sous) => { const s = NB.pg('Accueil'); const tx = s.orderedItems.filter(i => i.type === 'text' && !i.data.IdGroup).sort((a, b) => H.Y(a) - H.Y(b)); NB.setText(tx[0], 'Parcours diversité, égalité des chances et inclusion · Séquence ' + seq); NB.setText(tx[1], NB.typo(titre)); NB.setText(tx[2], NB.typo(sous)); return tx.length; };
 return 'NB prêt';
 })()

@@ -117,7 +117,7 @@ NB.pastille = (s, n, x, y, popId, extraReveal, delay, small) => { const P = smal
 // grille de cartes (une personne par ligne) : vignette, étiquette, texte, pastille numérotée
 NB.grille = async (sp, order, tags) => { const s = H.dup(NB.pg('_vide').data.Id, sp.name, order); NB.ids[sp.k] = s.data.Id; await NB.sel(s, 1600); if (sp.img) await H.setBg(s, NB.base + sp.img + '.jpg'); NB.voile(s);
   const lx = 32, lw = 400; const bs = (sp.b || []).map(([t, text], n) => NB.mkBulle(s, { id: 'b' + (n + 1), x: lx, w: lw, tag: t ? (tags[t] || t) : '', text: NB.typo(text), lt: n ? 'texte-' + (n + 1) : null }));
-  const rx = sp.rx || 470, rw = sp.rw || 698; const rows = sp.cards.map((c, n) => NB.mkBulle(s, { id: 'r' + (n + 1), x: rx, w: rw, tag: c.nom, text: NB.typo(c.q || c.t || ''), lt: 'ligne-' + (n + 1), padL: 84, padR: 64, minH: 90 }));
+  const rx = sp.rx || 470, rw = sp.rw || 698; const rows = sp.cards.map((c, n) => NB.mkBulle(s, { id: 'r' + (n + 1), x: rx, w: rw, tag: c.nom, text: NB.typo(c.q || c.t || ''), lt: 'ligne-' + (n + 1), padL: c.img ? 84 : 0, padR: 64, minH: sp.minH || 90 }));
   const nx = NB.addGroup(s, NB.P.nav, lx + 28, 900, 'continuer-grille'); NB.btnLabel(s, nx, NB.typo(sp.next[0]));
   await wait(1400); for (const b of bs.concat(rows)) await NB.widow(b.body);
   let y = 26, d = 0.3; bs.forEach((b, n) => { y += b.o.tag ? 32 : 0; NB.placeBulle(b, y, d); y = b.bas + 14; d += 0.9; });
@@ -125,7 +125,7 @@ NB.grille = async (sp, order, tags) => { const s = H.dup(NB.pg('_vide').data.Id,
   let ry = sp.ry || 58; const pitch = sp.pitch || 132; const warn = [];
   for (let n = 0; n < rows.length; n++) { const b = rows[n], c = sp.cards[n]; NB.placeBulle(b, ry, 0.5 + n * 0.25, 'fade-in'); const last = n === rows.length - 1; NB.pastille(s, n + 1, rx + rw - 68, ry + Math.round((b.h - 54) / 2), NB.wins[c.win], last ? [nx.data.Id] : [], 0.9 + n * 0.25);
     if (c.img) { const im = await NB.img(s, NB.base + c.img + '-rond.png', rx + 16, ry + Math.round((b.h - 68) / 2), 68, 68, 'vignette-' + (n + 1)); if (!im) warn.push('vignette ' + c.img); else NB.anim(im, 'fade-in', 0.5 + n * 0.25); }
-    ry = b.bas + (pitch - b.h > 40 ? pitch - b.h : 42); }
+    ry = b.bas + (sp.gap || (pitch - b.h > 40 ? pitch - b.h : 42)); }
   if (ry - 42 > 660) warn.push('lignes trop basses ' + ry); H.fast(s); return { id: s.data.Id, warn }; };
 // page des leviers : liste numérotée sur un tableau, chaque numéro ouvre sa fenêtre
 NB.leviers = async (sp, order, tags) => { const s = H.dup(NB.pg('_vide').data.Id, sp.name, order); NB.ids[sp.k] = s.data.Id; await NB.sel(s, 1600); if (sp.img) await H.setBg(s, NB.base + sp.img + '.jpg');
@@ -155,7 +155,9 @@ NB.accueil = (seq, titre, sous) => { const s = NB.pg('Accueil'); const tx = s.or
 // page « critères » : copie de la page à cocher (quiz à réponses multiples), deux vignettes à droite de la consigne
 NB.crit = async (sp, order) => { const src = NB.pg(NB.critModel || 'S2 · Écran 5 · Ton top 3'); const s = H.dup(src.data.Id, sp.name, order); NB.ids[sp.k] = s.data.Id; await NB.sel(s, 1600); if (sp.img) await H.setBg(s, NB.base + sp.img + '.jpg'); const v = H.by(s, 'voile'); const f = H.by(s, 'fond'); U(() => { if (f) f.data.setZIndex('1'); if (v) v.data.setZIndex('2'); });
   const top = s.orderedItems.filter(i => !i.data.IdGroup); const body = top.find(i => i.type === 'text' && !i.data.LayerTitle); const act = top.find(i => i.type === 'activity'); const okT = H.by(s, 'top3-ok-texte'); const g = top.find(i => i.type === 'group');
-  NB.setText(body, NB.typo(sp.texte)); NB.setText(okT, NB.typo(sp.ok)); U(() => { act.data.Question = NB.typo(sp.q); act.data.Answers = sp.a.map(a => ({ Id: uuid(), Text: NB.typo(a), IsCorrect: true })); }); NB.btnLabel(s, g, NB.typo(sp.next[0])); await wait(1200); await NB.widow(body); NB.btnFit(s, g, 200); H.go(g, NB.ids[sp.next[1]] || s.data.Id); NB.wires.push([s.data.Id, g.data.Id, sp.next[1]]);
+  NB.setText(body, NB.typo(sp.texte)); NB.setText(okT, NB.typo(sp.ok)); U(() => { act.data.Question = NB.typo(sp.q); act.data.Answers = sp.a.map(a => Array.isArray(a) ? ({ Id: uuid(), Text: NB.typo(a[0]), IsCorrect: !!a[1] }) : ({ Id: uuid(), Text: NB.typo(a), IsCorrect: true })); });
+  // retour différent quand la sélection n'est pas la bonne : une deuxième carte, révélée par l'action « incorrect »
+  if (sp.ko) { const okC = H.by(s, 'top3-ok-carte'); const koC = H.clone(s, okC, { LayerTitle: 'top3-ko-carte' }); const koT = H.clone(s, okT, { LayerTitle: 'top3-ko-texte' }); NB.setText(koT, NB.typo(sp.ko)); U(() => { const o = J(act.data.Options); o.CorrectAction = H.reveal([okC.data.Id, okT.data.Id]); o.IncorrectAction = H.reveal([koC.data.Id, koT.data.Id]); act.data.Options = o; }); } NB.btnLabel(s, g, NB.typo(sp.next[0])); await wait(1200); await NB.widow(body); NB.btnFit(s, g, 200); H.go(g, NB.ids[sp.next[1]] || s.data.Id); NB.wires.push([s.data.Id, g.data.Id, sp.next[1]]);
   const warn = []; for (let n = 0; n < (sp.vig || []).length; n++) { const im = await NB.img(s, NB.base + sp.vig[n] + '.png', 760 + n * 76, 41, 68, 68, 'vignette-' + (n + 1)); if (!im) warn.push('vignette ' + sp.vig[n]); }
   H.fast(s); return { id: s.data.Id, warn }; };
 // tableau de bord d'un binôme : niveaux par compétence (points), ce que le groupe a, ce qui lui manque, réaction d'un personnage

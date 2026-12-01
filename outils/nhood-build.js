@@ -72,6 +72,7 @@ NB.page = async (sp, order, tags) => { const s = H.dup(NB.pg('_vide').data.Id, s
   const warn = []; NB.fitChoices(s, ch, w); ch.forEach((g, n) => { const lab = H.kids(s, g).find(i => i.type === 'text'); if (NB.natW(lab) > px(lab.data.Size.Width) + 2) warn.push('choix trop long : ' + TX(lab)); NB.pos(g, x, y + n * 62); NB.animGroup(s, g, 'fade-in-bottom', d + n * 0.45); NB.wires.push([s.data.Id, g.data.Id, sp.choices[n][1]]); });
   if (ch.length) { y += ch.length * 62; d += ch.length * 0.45; }
   if (nx) { NB.btnFit(s, nx, 200); NB.pos(nx, x + 28, y + 8); NB.animGroup(s, nx, 'fade-in-bottom', d); NB.wires.push([s.data.Id, nx.data.Id, sp.next[1]]); y += 60; }
+  if (sp.layout === 'bas') { const dy = (sp.bas || 585) - y; const mv = i => U(() => i.data.setPosition(i.data.Position.PositionLeft, (px(i.data.Position.PositionTop) + dy) + 'px')); bs.forEach(b => [b.card, b.pill, b.nom, b.body].filter(Boolean).forEach(mv)); ch.forEach(mv); if (nx) mv(nx); y += dy; if (bs.length && bs[0].y + dy - (bs[0].o.tag ? 32 : 0) < 8) warn.push('bloc trop haut pour la mise en page basse'); }
   if (y > 585) warn.push('bas de page à ' + y);
   if (sp.note) { NB.carnet(s, NB.notes && NB.notes[sp.note], d + 0.3); NB.noteAt = NB.noteAt || {}; NB.noteAt[sp.k] = sp.note; }
   H.fast(s); return { id: s.data.Id, y, warn }; };
@@ -168,5 +169,19 @@ NB.dash = async (sp, order, tags) => { const s = H.dup(NB.pg('_vide').data.Id, s
 
 // passe « veuves » sur tout le module : colle les deux derniers mots quand le dernier (ponctuation comprise) est seul sur sa ligne
 NB.widowAll = async (filter) => { const out = []; for (const s of G.all()) { if (filter && !filter(s)) continue; const txs = s.orderedItems.filter(i => i.type === 'text' && !i.data.IdGroup && TX(i).length > 20 && !/^nom|etiquette|paperboard|carnet-titre|fermer|points-|axe-/.test(i.data.LayerTitle || '')); if (!txs.length) continue; await NB.sel(s, 1200); for (const t of txs) { if (await NB.widow(t)) out.push((s.data.Name || 'fenêtre ' + s.data.Id.slice(0, 6)) + ' : …' + TX(t).slice(-28)); } } return out; };
+
+// scène à explorer : pastilles numérotées posées sur l'image (coordonnées données), chacune ouvre sa fenêtre ; la dernière révèle la suite
+NB.scene = async (sp, order, tags) => { const s = H.dup(NB.pg('_vide').data.Id, sp.name, order); NB.ids[sp.k] = s.data.Id; await NB.sel(s, 1600); if (sp.img) await H.setBg(s, NB.base + sp.img + '.jpg');
+  const x = sp.x || 32, w = sp.w || 500; const bs = (sp.b || []).map(([t, text], n) => NB.mkBulle(s, { id: 'b' + (n + 1), x, w, tag: t ? (tags[t] || t) : '', text: NB.typo(text), lt: n ? 'texte-' + (n + 1) : null })); const nx = NB.addGroup(s, NB.P.nav, x + 28, 900, 'continuer-scene'); NB.btnLabel(s, nx, NB.typo(sp.next[0]));
+  await wait(1300); for (const b of bs) await NB.widow(b.body); let y = sp.y0 || 26, d = 0.3; bs.forEach(b => { y += b.o.tag ? 32 : 0; NB.placeBulle(b, y, d); y = b.bas + 14; d += 0.9; }); NB.btnFit(s, nx, 200); NB.pos(nx, x + 28, y + 8); y += 60;
+  if (sp.layout === 'bas') { const dy = (sp.bas || 585) - y; const mv = i => U(() => i.data.setPosition(i.data.Position.PositionLeft, (px(i.data.Position.PositionTop) + dy) + 'px')); bs.forEach(b => [b.card, b.pill, b.nom, b.body].filter(Boolean).forEach(mv)); mv(nx); }
+  NB.animGroup(s, nx, 'fade-in-bottom', 0); NB.wires.push([s.data.Id, nx.data.Id, sp.next[1]]);
+  sp.points.forEach(([px0, py0, win], n) => { const last = n === sp.points.length - 1; NB.pastille(s, n + 1, px0, py0, NB.wins[win], last ? [nx.data.Id] : [], d + n * 0.2); });
+  if (sp.note) NB.carnet(s, NB.notes[sp.note], d + 1.2); H.fast(s); return { id: s.data.Id, warn: [] }; };
+// fenêtre « une personne parle » (modèle « autre question ») : une seule bulle avec étiquette, un bouton de retour
+NB.bulleWin = async (pop, o) => { await NB.sel(pop, 1300); const top = pop.orderedItems.filter(i => !i.data.IdGroup); const nom = top.find(i => i.type === 'text' && /^nom-/.test(i.data.LayerTitle || '')); const pill = top.filter(i => i.type === 'svg' && i.data.LayerTitle === 'etiquette-nom').sort((a, b) => H.Y(a) - H.Y(b))[0]; const card = top.find(i => i.type === 'svg' && /^carte-c/.test(i.data.LayerTitle || '')); const body = top.find(i => i.type === 'text' && !i.data.LayerTitle);
+  ['carte-2', 'texte-2'].forEach(lt => { const it = H.by(pop, lt); if (it) H.rm(pop, it); }); top.filter(i => /^nom2-/.test(i.data.LayerTitle || '')).forEach(i => H.rm(pop, i)); top.filter(i => i.type === 'svg' && i.data.LayerTitle === 'etiquette-nom' && i !== pill).forEach(i => H.rm(pop, i));
+  NB.setText(nom, o.tag); NB.setText(body, NB.typo(o.text)); const g = top.find(i => i.type === 'group'); if (o.close && g) NB.btnLabel(pop, g, o.close); U(() => { nom.data.setSize('700px', nom.data.Size.Height); nom.data.LayerTitle = 'nom-' + o.tag; });
+  await wait(1100); await NB.widow(body); const nw = Math.ceil(NB.natW(nom)) + 6; const hb = Math.max(23, Math.round(NB.realH(body) / 23) * 23); U(() => { nom.data.setSize(nw + 'px', nom.data.Size.Height); pill.data.setSize((nw + 30) + 'px', pill.data.Size.Height); body.data.setSize(body.data.Size.Width, hb + 'px'); card.data.setSize(card.data.Size.Width, (hb + 44) + 'px'); }); if (g) { NB.btnFit(pop, g, 200); NB.pos(g, 60, px(card.data.Position.PositionTop) + hb + 44 + 22); } return { nw, hb }; };
 return 'NB prêt';
 })()

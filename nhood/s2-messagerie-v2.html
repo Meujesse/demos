@@ -274,7 +274,7 @@ const MAILS = [
   {id:'gr1', dossier:'inbox', de:'gr', heure:'10:42', nonlu:true,
    objet:'Synergie BU jeudi · coordination des pratiques', apercu:'Bonjour à tous, on se retrouve jeudi pour la synergie BU…',
    a:'Mai ; Séverine ; Noé ; toi ; +4 autres',
-   invit:{mois:'OCT', jour:'16', quand:'Jeudi 16 octobre 2026 · 17:00 – 18:30', ou:'Salle de réunion, 2e étage · 8 invités · Organisateur : Grégoire'},
+   invit:{mois:'OCT', jour:'15', quand:'Jeudi 15 octobre 2026 · 17:00 – 18:30', ou:'Salle de réunion, 2e étage · 8 invités · Organisateur : Grégoire'},
    corps:['Bonjour à tous,',
      'On se retrouve jeudi pour la synergie BU. L’objectif : mieux coordonner nos pratiques entre le siège et l’exploitation, et partager les contraintes de chacun. Les deux équipes seront représentées.',
      '<b>Ordre du jour</b><ol><li>Présentation du planning travaux (45 min)</li><li>Échanges et questions (15 min)</li></ol>',
@@ -502,7 +502,7 @@ const CHATS = {
     ['gr','Je t’ai ajouté à la synergie BU.<br>Tu verras, c’est un bon moyen de rencontrer l’exploitation.','11:02'],
     ['moi','Merci, j’y serai !','11:05']]}
 };
-const TEAMS_RAIL = { 'Activité': 'Pas de nouvelle activité.', 'Équipes': 'Tes équipes : Asset management, Synergies BU.', 'Calendrier': 'Jeudi 16 octobre : synergie BU, 17 h – 18 h 30.', 'Conversation': 'Tu es déjà dans tes conversations.' };
+const TEAMS_RAIL = { 'Activité': 'Pas de nouvelle activité.', 'Équipes': 'Tes équipes : Asset management, Synergies BU.', 'Calendrier': 'Jeudi 15 octobre : synergie BU, 17 h – 18 h 30.', 'Conversation': 'Tu es déjà dans tes conversations.' };
 let chatEnCours = 'no';
 function openChat(c) {
   if (!c || !$('.tm')) return; chatEnCours = c;
@@ -661,6 +661,7 @@ async function vueBoite() {
 // MAIL À GRÉGOIRE
 // ------------------------------------------------------------------
 async function vueMail() {
+  MAILS[0].accepte = true; MAILS[0].nonlu = false; // l'invitation a été lue et acceptée sur les pages précédentes
   outlookShell(); dossier = 'inbox'; selection = 'gr1'; renderNav(); renderList();
   $('#read').outerHTML = `<div class="compose" id="compose">
     <div class="cbar"><button class="send" id="send" disabled>${ICO.send}Envoyer</button><span>Ignorer</span><span>Joindre un fichier</span><span>Insérer un lien</span><div class="hint" id="hint">Ton message est prêt : clique sur « Envoyer »</div></div>

@@ -1,0 +1,65 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Ce qui a guidé mon choix</title>
+<style>
+@font-face{font-family:"Nimbus";src:url("../fonts/NimbusSanL-Reg.otf");font-weight:400}
+@font-face{font-family:"Nimbus";src:url("../fonts/NimbusSanL-Bol.otf");font-weight:700}
+:root{--vert:#00873c;--vert-clair:#e6f4ec;--nuit:#1f2a33;--gris:#6b7680;--bord:#dfe5ea}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{width:100%;height:100%;background:transparent;font-family:"Nimbus",Helvetica,Arial,sans-serif;color:var(--nuit);overflow:hidden}
+.panneau{position:absolute;inset:0;background:#fff;border-radius:14px;display:flex;flex-direction:column;align-items:center;padding:26px 30px 22px}
+h1{font-size:23px;font-weight:700;text-align:center}
+.consigne{margin-top:8px;font-size:16px;color:var(--gris);text-align:center}
+.compteur{display:inline-block;margin-left:8px;padding:2px 10px;border-radius:999px;background:var(--vert-clair);color:var(--vert);font-weight:700}
+.compteur.plein{background:var(--vert);color:#fff}
+.grille{margin-top:30px;display:grid;grid-template-columns:repeat(5,1fr);gap:12px;width:100%}
+button.crit{position:relative;min-height:88px;padding:10px 12px 10px 38px;border:2px solid var(--bord);border-radius:10px;background:#fff;font:inherit;font-size:17px;line-height:1.25;color:var(--nuit);text-align:left;cursor:pointer;transition:border-color .15s,background .15s,opacity .2s}
+button.crit::before{content:"";position:absolute;left:12px;top:50%;width:18px;height:18px;margin-top:-9px;border:2px solid #b8c2ca;border-radius:5px;background:#fff}
+button.crit:hover:not(:disabled){border-color:var(--vert)}
+button.crit.on{border-color:var(--vert);background:var(--vert-clair);font-weight:700}
+button.crit.on::before{border-color:var(--vert);background:var(--vert) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath d='M3.5 8.5l3 3 6-7' fill='none' stroke='%23fff' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") center/14px no-repeat}
+button.crit:disabled{opacity:.38;cursor:not-allowed}
+.bas{margin-top:auto;display:flex;align-items:center;gap:18px;min-height:46px}
+.valider{padding:11px 28px;border:0;border-radius:999px;background:var(--vert);color:#fff;font:inherit;font-size:16px;font-weight:700;cursor:pointer}
+.valider:disabled{background:#b8c2ca;cursor:not-allowed}
+.note{display:none;font-size:16px;color:var(--vert);font-weight:700}
+.fini .note{display:block}
+.fini .valider{display:none}
+.fini button.crit{cursor:default}
+</style>
+</head>
+<body>
+<div class="panneau" id="p">
+  <h1>Ce qui a guidé mon choix</h1>
+  <p class="consigne">Choisis 3 critères au maximum.<span class="compteur" id="c">0 / 3</span></p>
+  <div class="grille" id="g"></div>
+  <div class="bas">
+    <button class="valider" id="v" disabled>Valider</button>
+    <p class="note">C’est noté. Regardons ce que ça donne pour ton groupe.</p>
+  </div>
+</div>
+<script>
+const MAX = 3;
+const CRITERES = ["Expertise visible", "Aisance à l’oral", "Diplôme ou école", "Connaît le siège", "Expérience terrain",
+  "Diversité des points de vue", "Réalités moins visibles", "Réseau habituel", "A travaillé ailleurs", "Contribue autrement qu’à l’oral"];
+const g = document.getElementById('g'), c = document.getElementById('c'), v = document.getElementById('v'), p = document.getElementById('p');
+let fini = false;
+const boutons = CRITERES.map(txt => {
+  const b = document.createElement('button');
+  b.className = 'crit'; b.type = 'button'; b.textContent = txt; b.setAttribute('aria-pressed', 'false');
+  b.addEventListener('click', () => { if (fini) return; b.classList.toggle('on'); maj(); });
+  g.appendChild(b); return b;
+});
+function maj() {
+  const n = boutons.filter(b => b.classList.contains('on')).length;
+  c.textContent = n + ' / ' + MAX; c.classList.toggle('plein', n >= MAX);
+  boutons.forEach(b => { const on = b.classList.contains('on'); b.setAttribute('aria-pressed', on); b.disabled = fini ? !on : (!on && n >= MAX); });
+  v.disabled = n === 0;
+}
+v.addEventListener('click', () => { fini = true; p.classList.add('fini'); maj(); });
+</script>
+</body>
+</html>

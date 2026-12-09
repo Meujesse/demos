@@ -275,7 +275,7 @@ const MAILS = [
   {id:'gr1', dossier:'inbox', de:'ca', heure:'Hier', nonlu:true,
    objet:'Parcours de Nhooders · on se lance !', apercu:'Bonjour, je lance « Parcours de Nhooders », des portraits vidéo…',
    a:'toi ; Noé',
-   invit:{mois:'NOV', jour:'19', quand:'Jeudi 19 novembre 2026 · 10:00 – 10:45', ou:'Salle Opéra 2, bureaux de Paris Opéra · 3 invités · Organisatrice : Camille'},
+   invit:{mois:'NOV', jour:'19', quand:'Jeudi 19 novembre 2026 · 10:00 – 10:45', ou:'Salle 2, bureaux de Paris Opéra · 3 invités · Organisatrice : Camille'},
    corps:['Bonjour à tous les deux,',
      'Je lance « Parcours de Nhooders » : une série de portraits vidéo sur l’intranet. L’idée, c’est que chacun puisse se projeter dans d’autres métiers, d’autres responsabilités, d’autres trajectoires.',
      'J’aimerais votre regard sur ma grille d’interview avant le tournage. Je vous propose un point demain matin, dans la petite salle de Paris Opéra.',
@@ -464,7 +464,7 @@ function info(msg) {
 }
 const INVIT = {
   '✓ Accepter': 'Invitation acceptée : jeudi, 10 h – 10 h 45.',
-  '✓ Accepté': 'C’est noté : jeudi, tu retrouves Camille et Noé en salle Opéra 2.',
+  '✓ Accepté': 'C’est noté : jeudi, tu retrouves Camille et Noé en salle 2.',
   '? Provisoire': 'Ton agenda est libre jeudi matin : une réponse provisoire laisserait Camille dans le flou. Accepte plutôt.',
   '✕ Refuser': 'Ton agenda est libre jeudi matin, et Camille compte sur ton regard : accepte plutôt.'
 };
@@ -502,7 +502,7 @@ const CHATS = {
     ['gr','Je t’ai ajouté à la synergie BU.<br>Tu verras, c’est un bon moyen de rencontrer l’exploitation.','11:02'],
     ['moi','Merci, j’y serai !','11:05']]}
 };
-const TEAMS_RAIL = { 'Activité': 'Pas de nouvelle activité.', 'Équipes': 'Tes équipes : Asset management, Synergies BU, Parcours de Nhooders.', 'Calendrier': 'Jeudi 19 novembre : Parcours de Nhooders, 10 h – 10 h 45, salle Opéra 2.', 'Conversation': 'Tu es déjà dans tes conversations.' };
+const TEAMS_RAIL = { 'Activité': 'Pas de nouvelle activité.', 'Équipes': 'Tes équipes : Asset management, Synergies BU, Parcours de Nhooders.', 'Calendrier': 'Jeudi 19 novembre : Parcours de Nhooders, 10 h – 10 h 45, salle 2.', 'Conversation': 'Tu es déjà dans tes conversations.' };
 let chatEnCours = 'no';
 function openChat(c) {
   if (!c || !$('.tm')) return; chatEnCours = c;
@@ -530,7 +530,7 @@ function backToMail() { if (!savedWrap) return; restoreMail(); renderAll(); }
 function showCal() {
   const w = $('.ol-wrap'); if (!w) return; if (!savedWrap) savedWrap = w.innerHTML;
   const J = ['Lun. 16', 'Mar. 17', 'Mer. 18', 'Jeu. 19', 'Ven. 20'];
-  const EV = [[0, 9, 10, 'Point d’équipe', '#c7e0f4'], [1, 9, 9.75, 'Café avec Noé', '#d2ecd8'], [2, 14, 15, 'Parcours DE&I · séquence 5', '#e8ebfa'], [3, 10, 10.75, 'Parcours de Nhooders · salle Opéra 2', '#fde3c7', true], [3, 14, 15, 'Visite de site avec Mai', '#c7e0f4'], [4, 11, 12, 'Point hebdo', '#c7e0f4']];
+  const EV = [[0, 9, 10, 'Point d’équipe', '#c7e0f4'], [1, 9, 9.75, 'Café avec Noé', '#d2ecd8'], [2, 14, 15, 'Parcours DE&I · séquence 5', '#e8ebfa'], [3, 10, 10.75, 'Parcours de Nhooders · salle 2', '#fde3c7', true], [3, 14, 15, 'Visite de site avec Mai', '#c7e0f4'], [4, 11, 12, 'Point hebdo', '#c7e0f4']];
   const H0 = 8, H1 = 19, RH = 58;
   let g = `<div style="flex:1;display:flex;flex-direction:column;padding:18px 26px;min-width:0"><div style="display:flex;align-items:center;gap:16px;margin-bottom:14px"><h1 style="font-size:22px;font-weight:600">Novembre 2026</h1><span style="color:#616161">Semaine du 16 au 20 novembre</span></div>
     <div style="display:grid;grid-template-columns:60px repeat(5,1fr);border-top:1px solid #e0e0e0;font-size:14px">
@@ -713,12 +713,12 @@ const REPLIES5 = {
       ['no', 'Je ramène les cafés ☕', '09:54']]},
   2: {moi:'Pourquoi ces quatre-là ?', suite:[
       ['ca', 'Quatre métiers, quatre parcours : l’exploitation, l’asset management, la technique, les projets.<br>Je veux que chacun s’y retrouve.', '09:54'],
-      ['no', 'Et ça montre qu’on n’est pas que des gens du siège 😉', '09:55']]},
+      ['no', 'Et ça met en valeur d’autres personnes que celles du siège 😉', '09:55']]},
   3: {moi:'Une seule question en une minute, ça suffit ?', suite:[
-      ['ca', 'En une minute, oui.<br>Du coup, la question compte double : c’est elle qui dit ce qu’on retiendra de la personne.', '09:54'],
+      ['ca', 'En une minute, oui.<br>Du coup, la question est d’autant plus importante : c’est elle qui dit ce qu’on retiendra de la personne.', '09:54'],
       ['no', 'Ah, vu comme ça… On les regarde de près, ces questions !', '09:55']]}
 };
-const FIN5 = ['ca', 'Rejoignez-moi en salle Opéra 2, j’ai imprimé la grille. À tout de suite !', '09:56'];
+const FIN5 = ['ca', 'Rejoignez-moi en salle 2, j’ai imprimé la grille. À tout de suite !', '09:56'];
 async function vueTeams() {
   const r = Number(Q.get('r') || 0);
   const dernier = r ? FIN5[1] : GROUPE[GROUPE.length - 1][1];

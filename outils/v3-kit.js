@@ -50,9 +50,8 @@ V.src = (from, to) => { let n = 0; for (const s of G.all()) for (const i of s.or
 // recherche plein texte (contrôle)
 V.grep = (re) => { const out = []; for (const s of G.all()) for (const i of s.orderedItems) { if (i.type === 'text' && re.test(G.plain(i.data.Content))) out.push(V.num(s) + ' ' + i.data.Id.slice(0, 6) + ' ' + G.plain(i.data.Content).replace(/\n/g, ' ⏎ ').slice(0, 90)); if (i.type === 'activity') { const d = i.data; [d.Question].concat((J(d.Answers) || []).map(a => a.Text)).forEach(t => { if (t && re.test(t)) out.push(V.num(s) + ' quiz ' + i.data.Id.slice(0, 6) + ' ' + t); }); } } return out; };
 V.boot = async () => { for (const k of ['NH_BUB_SRC', 'NH_BRK_SRC', 'NH_QA_SRC', 'NH_BTNAUDIT_SRC', 'NH_STACKLEV_SRC', 'DUMP_SRC']) (0, eval)(localStorage.getItem(k)); return { pages: G.slides().length, fenetres: G.popups().length, titre: document.title }; };
-})();
-
 /* ---- ajouts séquence 6 et suivantes ---- */
+const wait2 = wait, P2 = P;
 V.popOfCarnet = (s) => { const top = s.orderedItems.filter(i => !i.data.IdGroup); const l = top.find(i => { const a = V.actOf(i); return a && a.type === 'slidePopup' && (/carnet/.test(i.data.LayerTitle || '') || (i.type === 'group' && /Carnet de notes/.test(V.label(s, i)))); }); return l ? G.popups().find(p => p.data.Id === V.actOf(l).targetSlideId) : null; };
 V.noteTitre = (pop) => (pop.orderedItems.find(i => i.data.LayerTitle === 'carnet-titre') || { data: { TextMessage: '?' } }).data.TextMessage;
 // note d'une page à choix : on la branche sur la sortie des pages « exitPages » (toutes vont vers « next »)
@@ -71,3 +70,4 @@ V.repl = (re, to, skip) => { const out = []; for (const s of G.all()) for (const
 V.quizRepl = (map, question) => { let n = 0; for (const s of G.all()) for (const i of s.orderedItems) { if (i.type !== 'activity') continue; const d = i.data; const ans = J(d.Answers || []); let ch = false; for (const a of ans) { const k = Object.keys(map).find(o => NB.typo(o) === a.Text || o === a.Text); if (k) { a.Text = NB.typo(map[k]); ch = true; n++; } } const q = question && Object.keys(question).find(o => NB.typo(o) === d.Question || o === d.Question); if (ch || q) { U(() => { if (ch) d.Answers = ans; if (q) d.Question = NB.typo(question[q]); }); V.touched.add(s.data.Id); if (q) n++; } } return n; };
 // insérer une page dupliquée juste après une autre, en renumérotant
 V.dupAfter = (src, name, after) => { const sl = G.slides(); const k = sl.indexOf(after); const neo = H.dup(src.data.Id, name, k + 2); U(() => { sl.forEach((s, n) => { const o = String(n + 1 + (n > k ? 1 : 0)); if (s.data.setOrder) s.data.setOrder(o); else s.data.Order = o; }); if (neo.data.setOrder) neo.data.setOrder(String(k + 2)); }); return neo; };
+})();

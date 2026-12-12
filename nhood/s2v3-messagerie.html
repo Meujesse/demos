@@ -351,7 +351,7 @@ const REPONSE = {id:'gr2', dossier:'inbox', de:'gr', heure:'À l’instant', non
     'C’était le seul créneau où la plupart des participants étaient disponibles. Nous ferons au mieux pour Séverine !',
     'Bonne journée,<br>Grégoire']};
 
-const NOE_MSG = 'T’as vu l’heure de la synergie ? 17h-18h30…<br>Séverine pourra pas venir, le jeudi elle récupère ses enfants à l’école.<br>C’est un peu dur de caler une heure et demie en fin de journée, non ?';
+const NOE_MSG = 'Tu as vu l’heure de la synergie ? 17h-18h30…<br>Séverine ne pourra pas venir : le jeudi, elle récupère ses enfants à l’école.<br>Une heure et demie en fin de journée, c’est difficile à caler, non ?';
 const REPLIES = {
   1: {moi:'Tu as raison, j’en parle à Grégoire.', noe:'Merci !<br>Tiens-moi au courant de ce qu’il te répond.'},
   2: {moi:'C’est le créneau qui convenait au plus grand nombre.', noe:'Oui, sûrement…<br>Dommage pour Séverine, quand même.'}
@@ -709,7 +709,7 @@ async function vueTeams() {
     <div class="tm-wrap">
       <div class="tm-rail"><div>${ICO.bell}Activité</div><div class="on">${ICO.chat}Conversation<b>1</b></div><div>${ICO.team}Équipes</div><div>${ICO.cal}Calendrier</div></div>
       <div class="chats"><h5>Conversation</h5>
-        <div class="ch sel unread" data-c="no">${avatar('no')}<div><h4>Noé <small>10:51</small></h4><p>${r ? REPLIES[r].noe : 'T’as vu l’heure de la synergie ?…'}</p></div></div>
+        <div class="ch sel unread" data-c="no">${avatar('no')}<div><h4>Noé <small>10:51</small></h4><p>${r ? REPLIES[r].noe : 'Tu as vu l’heure de la synergie ?…'}</p></div></div>
         <div class="ch unread" data-c="ma"><div class="av off" style="background:#fbd8c5;color:#8e562e">MA</div><div><h4>Mai <small>Hier</small></h4><p>Jeudi, à la synergie, j’aimerais parler de la bascule.</p></div></div>
         <div class="ch" data-c="se"><div class="av off" style="background:#e8ebfa;color:#4f52b2">SÉ</div><div><h4>Séverine <small>Lun.</small></h4><p>Bienvenue dans l’équipe 🙂</p></div></div>
         <div class="ch" data-c="gr">${avatar('gr')}<div><h4>Grégoire <small>Lun.</small></h4><p>Je t’ai ajouté à la synergie BU.</p></div></div>

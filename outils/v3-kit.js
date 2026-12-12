@@ -14,15 +14,17 @@ V.setQuiz = (quizPre, answers, question) => { const { s, i } = V.find(quizPre); 
 // remise en place après changement de texte
 V.reflowCarnet = async (s) => { const by = lt => H.by(s, lt); const ps = ['carnet-para-1', 'carnet-para-2', 'carnet-para-3'].map(by).filter(Boolean); const L = t => Math.max(1, Math.round(NB.realH(t) / 38)); let y = P(ps[0].data).y; const log = []; for (const p of ps) { const l = L(p); U(() => { p.data.setPosition(p.data.Position.PositionLeft, y + 'px'); p.data.setSize(p.data.Size.Width, (l * 38) + 'px'); }); y += l * 38; log.push(l); } const q = by('question-carnet'); return 'carnet lignes ' + log.join('+') + ' bas ' + y + (q && y > P(q.data).y - 4 ? ' ⚠ TOUCHE LE QUIZ ' + P(q.data).y : ''); };
 V.reflow = async (s) => { await NB.sel(s, 1500); const top = () => s.orderedItems.filter(i => !i.data.IdGroup); if (top().some(i => i.data.LayerTitle === 'carnet-para-1')) return [await V.reflowCarnet(s)]; const log = [];
-  const texts = top().filter(i => i.type === 'text' && !/^nom|^carnet-|notif|etiquette|^titre/.test(i.data.LayerTitle || '')).sort((a, b) => P(a.data).y - P(b.data).y);
-  for (const t of texts) { const r = P(t.data); const rh = NB.realH(t); if (!rh) continue; const h = Math.ceil(rh); if (Math.abs(h - r.h) < 3) continue;
-    const card = top().filter(c => c.type === 'svg' && (() => { const q = P(c.data); return q.x <= r.x + 2 && q.y <= r.y + 2 && q.x + q.w >= r.x + r.w - 2 && q.y + q.h >= r.y + r.h - 12 && q.w < 1000 && q.h < r.h + 130; })()).sort((a, b) => P(a.data).w * P(a.data).h - P(b.data).w * P(b.data).h)[0];
-    if (!card && h < r.h) { continue; }
-    const delta = h - r.h; const box = card ? P(card.data) : r; const oldBottom = box.y + box.h;
-    const below = top().filter(o => o !== t && o !== card && !/^(fond|voile|logo|carnet)/.test(o.data.LayerTitle || '') && (() => { const z = P(o.data); return z.w < 1000 && z.y >= oldBottom - 4 && z.x < box.x + box.w && z.x + z.w > box.x; })());
-    U(() => { t.data.setSize(r.w + 'px', h + 'px'); if (card) card.data.setSize(box.w + 'px', (box.h + delta) + 'px'); below.forEach(o => { const z = P(o.data); o.data.setPosition(z.x + 'px', (z.y + delta) + 'px'); }); });
-    log.push('«' + (t.data.TextMessage || '').slice(0, 16) + '» ' + (delta > 0 ? '+' : '') + delta + (card ? ' carte' : '') + ' (' + below.length + ')'); }
+  const isTxt = i => i.type === 'text' && !/^nom-(?!suite)|^carnet-|notif|etiquette/.test(i.data.LayerTitle || '') || (i.type === 'text' && i.data.LayerTitle === 'nom-suite');
+  const cards = top().filter(c => c.type === 'svg' && !/etiquette|fermer|INFO|souligne|marqueur|pastille|vu-|plus-/.test(c.data.LayerTitle || '') && P(c.data).w < 1000 && P(c.data).w > 150 && P(c.data).h >= 40).sort((a, b) => P(a.data).y - P(b.data).y);
+  for (const card of cards) { const q = P(card.data); const inside = top().filter(t => isTxt(t) && (() => { const r = P(t.data); return r.x >= q.x - 2 && r.x + r.w <= q.x + q.w + 2 && r.y >= q.y - 2 && r.y < q.y + q.h; })());
+    if (!inside.length) continue; const smaller = cards.some(c2 => c2 !== card && (() => { const z = P(c2.data); return z.x >= q.x - 2 && z.x + z.w <= q.x + q.w + 2 && z.y >= q.y - 2 && z.y + z.h <= q.y + q.h + 2 && z.w * z.h < q.w * q.h; })()); if (smaller) continue;
+    const first = inside.slice().sort((a, b) => P(a.data).y - P(b.data).y)[0]; const padTop = P(first.data).y - q.y; if (padTop < 8 || padTop > 40) continue;
+    const bottom = Math.max(...inside.map(t => P(t.data).y + Math.max(Math.ceil(NB.realH(t) || 0), 1))); const desired = Math.round(bottom - q.y + Math.min(padTop, 22)); const delta = desired - q.h; if (Math.abs(delta) < 3) continue;
+    const oldBottom = q.y + q.h; const below = top().filter(o => o !== card && !inside.includes(o) && !/^(fond|voile|logo|carnet)/.test(o.data.LayerTitle || '') && (() => { const z = P(o.data); return z.w < 1000 && z.y >= oldBottom - 4 && z.x < q.x + q.w && z.x + z.w > q.x; })());
+    U(() => { card.data.setSize(q.w + 'px', desired + 'px'); below.forEach(o => { const z = P(o.data); o.data.setPosition(z.x + 'px', (z.y + delta) + 'px'); }); });
+    log.push((card.data.LayerTitle || 'carte') + ' ' + q.h + '→' + desired + ' (' + below.length + ' décalés)'); }
   return log; };
+V.lst = (s) => s.orderedItems.filter(i => !i.data.IdGroup).map(i => { const p = P(i.data); return [i.data.Id.slice(0, 6), i.type.slice(0, 3), i.data.LayerTitle || '', p.x, p.y, p.w, p.h, (i.data.TextMessage || (i.type === 'group' ? V.label(s, i) : '')).slice(0, 26).replace(/\n/g, ' / ')].join('|'); });
 V.reflowAll = async (ids) => { const out = {}; for (const id of (ids || [...V.touched])) { const s = G.all().find(x => x.data.Id === id); if (!s) continue; try { const r = await V.reflow(s); let q = []; try { q = await QA(s, V.num(s)); } catch (e) { q = ['QA ERR ' + e.message]; } if (r.length || q.length) out[V.num(s) + ' ' + (s.data.Name || '')] = { r, q }; } catch (e) { out[V.num(s)] = 'ERR ' + e.message; } } return out; };
 // boutons
 V.actOf = (it) => { const k = J(it.data.interactivities || {}).click; return k && ia.get(k) ? J(ia.get(k)) : null; };

@@ -280,38 +280,36 @@ const MAILS = [
      'Je lance « Parcours de Nhooders » : une série de portraits vidéo sur l’intranet. L’objectif est que chacun puisse se projeter dans d’autres métiers, d’autres responsabilités, d’autres trajectoires.',
      'J’aimerais votre regard sur ma grille d’interview avant le tournage. Je vous propose un point demain matin, dans la petite salle de Paris Opéra.',
      'À demain,<br>Camille<br><span style="color:#616161">Communication interne</span>']},
-  {id:'ka1', dossier:'inbox', de:'ka', heure:'Hier', nonlu:true,
-   objet:'Bienvenue chez Nhood ! Ton welcome pack', apercu:'Bonjour et bienvenue ! Voici tout ce qu’il te faut pour tes premières semaines…',
-   a:'toi',
-   corps:['Bonjour et bienvenue !',
-     'Voici tout ce qu’il te faut pour tes premières semaines : ton planning d’intégration, les contacts utiles, et notre politique diversité, égalité des chances et inclusion.',
-     'Ton parcours DE&amp;I commence cette semaine, avec Noé comme binôme. N’hésite pas à lui poser toutes tes questions, il est là pour cela.',
-     '<span class="att"><i>PDF</i>Welcome pack Nhood.pdf · 2,4 Mo</span>',
-     'Belle intégration,<br>Karine S.<br><span style="color:#616161">Ressources humaines</span>']},
-  {id:'sg1', dossier:'inbox', de:'sg', heure:'Hier',
-   objet:'Ton badge et l’accès parking', apercu:'Ton badge est prêt à l’accueil. Pour le parking, merci de remplir…',
-   a:'toi',
-   corps:['Bonjour,',
-     'Ton badge est prêt : tu peux le récupérer à l’accueil du rez-de-chaussée, de 8 h 30 à 18 h.',
-     'Pour l’accès au parking et au local vélos, merci de remplir le formulaire sur l’intranet, rubrique Services généraux. Le local vélos est au niveau -1, avec des prises pour les vélos électriques.',
-     'Bonne journée,<br>Les Services généraux']},
-  {id:'no1', dossier:'inbox', de:'no', heure:'Lun.',
-   objet:'Café demain ?', apercu:'Salut ! Ça te dit un café demain matin à la cuisine ?',
+  {id:'no1', dossier:'inbox', de:'no', heure:'Hier',
+   objet:'Déjeuner demain ?', apercu:'Salut ! Demain midi, après le point avec Camille, on déjeune ensemble ?',
    a:'toi',
    corps:['Salut !',
-     'Ça te dit un café demain matin à la cuisine, vers 9 h ? Je te montrerai où sont les bonnes capsules (et les mauvaises).',
+     'Demain midi, après le point avec Camille, on déjeune ensemble ? Je connais un bon italien à deux rues du bureau.',
      'Noé']},
-  {id:'ac1', dossier:'inbox', de:'ac', heure:'Lun.',
-   objet:'Ton parcours d’intégration est ouvert', apercu:'Ton parcours DE&I en 8 séquences est disponible sur la plateforme…',
+  {id:'sg1', dossier:'inbox', de:'sg', heure:'Mar.', nonlu:true,
+   objet:'Local vélos fermé vendredi matin', apercu:'Le local vélos sera fermé vendredi matin, de 8 h à 12 h…',
+   a:'Tous les occupants du site',
+   corps:['Bonjour,',
+     'Le local vélos du niveau -1 sera fermé vendredi matin, de 8 h à 12 h, pour l’installation de nouveaux arceaux. Pendant ces quelques heures, les vélos pourront être stationnés devant l’entrée.',
+     'Merci de votre compréhension,<br>Les Services généraux']},
+  {id:'ka1', dossier:'inbox', de:'ka', heure:'Lun.',
+   objet:'Le Code éthique de Nhood', apercu:'Bonjour, voici le Code éthique de Nhood, en complément de la politique DE&I…',
    a:'toi',
    corps:['Bonjour,',
-     'Ton parcours « Diversité, égalité des chances et inclusion » est ouvert. Huit séquences courtes, à suivre à ton rythme, avec Noé comme guide.',
-     'Bon parcours,<br>L’équipe Nhood Academy']},
+     'Voici le Code éthique de Nhood, en complément de la politique diversité, égalité des chances et inclusion. Il rappelle nos principes de conduite au quotidien.',
+     '<span class="att"><i>PDF</i>Code éthique Nhood.pdf · 1,1 Mo</span>',
+     'Bonne lecture,<br>Karine S.<br><span style="color:#616161">Ressources humaines</span>']},
+  {id:'ac1', dossier:'inbox', de:'ac', heure:'Lun.',
+   objet:'Parcours DE&I : tu es à mi-chemin', apercu:'Tu as terminé quatre séquences sur huit de ton parcours…',
+   a:'toi',
+   corps:['Bonjour,',
+     'Tu as terminé quatre des huit séquences de ton parcours « Diversité, égalité des chances et inclusion ». Les quatre suivantes sont ouvertes : tu peux les suivre à ton rythme, toujours avec Noé comme guide.',
+     'Bonne suite de parcours,<br>L’équipe Nhood Academy']},
   {id:'co1', dossier:'inbox', de:'co', heure:'Ven.',
-   objet:'Pulse Live de novembre : les infos', apercu:'Le prochain Pulse Live aura lieu le mardi 4 novembre à 11 h…',
+   objet:'Pulse Live de décembre : les infos', apercu:'Le prochain Pulse Live aura lieu le mardi 1er décembre à 11 h…',
    a:'Tous les Nhooders',
    corps:['Bonjour à toutes et à tous,',
-     'Le prochain Pulse Live aura lieu le mardi 4 novembre à 11 h, en salle plénière et en visio. Au programme : le point business, la feuille de route et les résultats Great Place to Work.',
+     'Le prochain Pulse Live aura lieu le mardi 1er décembre à 11 h, en salle plénière et en visio. Au programme : le point business, la feuille de route et un temps de questions-réponses.',
      'À très vite,<br>La Communication interne']},
 
   {id:'sp1', dossier:'spam', de:'sp1', heure:'Mar.', spam:true,
@@ -324,14 +322,14 @@ const MAILS = [
    corps:['Bonjour,', 'Votre colis est bloqué. Des frais de 1,99 € sont nécessaires pour la livraison.', '(Message déplacé automatiquement : en cas de doute, on le signale au service informatique.)']},
 
   {id:'dr1', dossier:'draft', de:'moi', heure:'Hier', brouillon:true,
-   objet:'Re: Ton badge et l’accès parking', apercu:'Bonjour, merci beaucoup ! Je passe récupérer…',
-   a:'Services généraux',
-   corps:['Bonjour,', 'Merci beaucoup ! Je passe récupérer mon badge', '<span style="color:#8a8a8a">[Brouillon non envoyé]</span>']},
+   objet:'Re: Déjeuner demain ?', apercu:'Salut Noé, avec plaisir ! Je…',
+   a:'Noé',
+   corps:['Salut Noé,', 'Avec plaisir ! Je', '<span style="color:#8a8a8a">[Brouillon non envoyé]</span>']},
 
   {id:'se1', dossier:'sent', de:'moi', heure:'Lun.',
-   objet:'Merci pour l’accueil !', apercu:'Bonjour à tous, merci pour ce premier jour…',
-   a:'Équipe',
-   corps:['Bonjour à tous,', 'Merci pour ce premier jour et pour votre accueil. J’ai hâte de travailler avec vous !', 'À bientôt,<br>Toi']},
+   objet:'Re: Le Code éthique de Nhood', apercu:'Bonjour Karine, merci pour le document…',
+   a:'Karine S.',
+   corps:['Bonjour Karine,', 'Merci pour le document, je le lis cette semaine.', 'Bonne journée,<br>Toi']},
 
   {id:'sy1', dossier:'syn', de:'gr', heure:'18/09',
    objet:'Compte rendu · synergie BU de septembre', apercu:'Bonjour, voici le compte rendu de la dernière synergie…',
@@ -493,14 +491,13 @@ scene.addEventListener('click', e => {
 const CHATS = {
   ma: {nom:'Mai', ini:'MA', bg:'#fbd8c5', fg:'#8e562e', jour:'Hier', msgs:[
     ['ma','Merci pour ton aide sur le site !<br>Les panneaux pour la bascule sont prêts.','16:20'],
-    ['moi','Avec plaisir 🙂','16:24'],
-    ['ma','Jeudi, à la synergie, j’aimerais parler des deux semaines de bascule.<br>C’est le moment le plus chargé pour l’exploitation.','16:25']]},
+    ['moi','Avec plaisir 🙂','16:24']]},
   se: {nom:'Séverine', ini:'SÉ', bg:'#e8ebfa', fg:'#4f52b2', jour:'Lundi', msgs:[
-    ['se','Bienvenue dans l’équipe 🙂<br>Si tu as besoin de quoi que ce soit, je suis là le matin : je pars à 16 h 30 pour aller chercher mes enfants.','9:12'],
+    ['se','Si tu veux que l’on avance ensemble sur ton dossier, je suis là le matin.<br>Je pars à 16 h 30 pour aller chercher mes enfants.','9:12'],
     ['moi','Merci Séverine, c’est noté !','9:15']]},
   gr: {nom:'Grégoire', ini:'GR', bg:'#c7e0f4', fg:'#0f548c', jour:'Lundi', msgs:[
-    ['gr','Je t’ai ajouté à la synergie BU.<br>Tu verras, c’est un bon moyen de rencontrer l’exploitation.','11:02'],
-    ['moi','Merci, j’y serai !','11:05']]}
+    ['gr','La prochaine synergie BU aura lieu à 14 h.<br>Séverine pourra venir.','11:02'],
+    ['moi','Bonne nouvelle, merci !','11:05']]}
 };
 const TEAMS_RAIL = { 'Activité': 'Pas de nouvelle activité.', 'Équipes': 'Tes équipes : Asset management, Synergies BU, Parcours de Nhooders.', 'Calendrier': 'Jeudi 19 novembre : Parcours de Nhooders, 10 h – 10 h 45, salle 2.', 'Conversation': 'Tu es déjà dans tes conversations.' };
 let chatEnCours = 'no';
@@ -729,8 +726,8 @@ async function vueTeams() {
       <div class="chats"><h5>Conversation</h5>
         <div class="ch sel unread" data-c="no"><div class="av" style="background:#fde7e9;color:#a4262c">PN</div><div><h4>Parcours de Nhooders <small>09:52</small></h4><p>${dernier.replace(/<br>/g, ' ')}</p></div></div>
         <div class="ch unread" data-c="ma"><div class="av off" style="background:#fbd8c5;color:#8e562e">MA</div><div><h4>Mai <small>Hier</small></h4><p>Merci pour ton aide sur le site !</p></div></div>
-        <div class="ch" data-c="se"><div class="av off" style="background:#e8ebfa;color:#4f52b2">SÉ</div><div><h4>Séverine <small>Lun.</small></h4><p>Bienvenue dans l’équipe 🙂</p></div></div>
-        <div class="ch" data-c="gr">${avatar('gr')}<div><h4>Grégoire <small>Lun.</small></h4><p>Je t’ai ajouté à la synergie BU.</p></div></div>
+        <div class="ch" data-c="se"><div class="av off" style="background:#e8ebfa;color:#4f52b2">SÉ</div><div><h4>Séverine <small>Lun.</small></h4><p>Je suis là le matin, si tu veux.</p></div></div>
+        <div class="ch" data-c="gr">${avatar('gr')}<div><h4>Grégoire <small>Lun.</small></h4><p>La prochaine synergie BU aura lieu à 14 h.</p></div></div>
       </div>
       <div class="conv"><div class="conv-h"><span id="conv-av"><div class="av" style="background:#fde7e9;color:#a4262c">PN</div></span><h3 id="conv-nom">Parcours de Nhooders</h3><nav><span class="on">Conversation</span><span>Fichiers</span><span>Photos</span></nav></div>
         <div class="msgs" id="msgs"><div class="day">Aujourd’hui · Camille, Noé et toi</div></div>

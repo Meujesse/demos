@@ -328,20 +328,20 @@ const MAILS = [
 
 const ENVOI = {
   objet:'Synergie BU de jeudi : l’horaire',
-  corps:'Bonjour Grégoire,\n\nMerci pour l’invitation à la synergie BU de jeudi. C’est normal, ce créneau de 17 h à 18 h 30 ? Séverine ne pourra pas venir : le jeudi, elle récupère ses enfants à l’école.\n\nEst-ce qu’on pourrait trouver un autre horaire, ou prévoir un moyen pour qu’elle puisse contribuer ?\n\nBonne journée,'
+  corps:'Bonjour Grégoire,\n\nMerci pour l’invitation à la synergie BU de jeudi. Le créneau de 17 h à 18 h 30 est-il définitif ? Séverine ne pourra pas venir : le jeudi, elle récupère ses enfants à l’école.\n\nSerait-il possible de trouver un autre horaire, ou de prévoir un moyen pour qu’elle puisse contribuer ?\n\nBonne journée,'
 };
 const REPONSE = {id:'gr2', dossier:'inbox', de:'gr', heure:'À l’instant', nonlu:true,
-  objet:'RE: Synergie BU de jeudi : l’horaire', apercu:'Merci pour ton message. Oui, je sais, ce n’est pas idéal…',
+  objet:'RE: Synergie BU de jeudi : l’horaire', apercu:'Merci pour ton message. Je sais que 17 h, ce n’est pas idéal…',
   a:'toi',
   corps:['Bonjour,',
-    'Merci pour ton message. Oui, je sais, 17 h, ce n’est pas idéal.',
-    'C’était le seul créneau où la plupart des gens étaient disponibles. On fera au mieux pour Séverine !',
+    'Merci pour ton message. Je sais que 17 h, ce n’est pas idéal.',
+    'C’était le seul créneau où la plupart des participants étaient disponibles. Nous ferons au mieux pour Séverine !',
     'Bonne journée,<br>Grégoire']};
 
-const NOE_MSG = 'T’as vu le mail de Claire ? Je suis en copie. Tu vas choisir qui ? Moi, j’ai déjà une idée.';
+const NOE_MSG = 'Tu as vu le mail de Claire ? Je suis en copie. Qui vas-tu choisir ? Moi, j’ai déjà une idée.';
 const REPLIES = {
   1: {moi:'Tu as raison, j’en parle à Grégoire.', noe:'Merci ! Tiens-moi au courant de ce qu’il te répond.'},
-  2: {moi:'C’est le créneau qui convenait au plus de monde.', noe:'Oui, sûrement… Dommage pour Séverine, quand même.'}
+  2: {moi:'C’est le créneau qui convenait au plus grand nombre.', noe:'Oui, sûrement…<br>Dommage pour Séverine, quand même.'}
 };
 
 // ------------------------------------------------------------------
@@ -692,7 +692,7 @@ async function vueTeams() {
     <div class="tm-wrap">
       <div class="tm-rail"><div>${ICO.bell}Activité</div><div class="on">${ICO.chat}Conversation<b>1</b></div><div>${ICO.team}Équipes</div><div>${ICO.cal}Calendrier</div></div>
       <div class="chats"><h5>Conversation</h5>
-        <div class="ch sel unread" data-c="no">${avatar('no')}<div><h4>Noé <small>10:51</small></h4><p>${r ? REPLIES[r].noe : 'T’as vu l’heure de la synergie ?…'}</p></div></div>
+        <div class="ch sel unread" data-c="no">${avatar('no')}<div><h4>Noé <small>10:51</small></h4><p>${r ? REPLIES[r].noe : 'Tu as vu le mail de Claire ?…'}</p></div></div>
         <div class="ch unread" data-c="ma"><div class="av off" style="background:#fbd8c5;color:#8e562e">MA</div><div><h4>Mai <small>Hier</small></h4><p>Jeudi, à la synergie, j’aimerais parler de la bascule.</p></div></div>
         <div class="ch" data-c="se"><div class="av off" style="background:#e8ebfa;color:#4f52b2">SÉ</div><div><h4>Séverine <small>Lun.</small></h4><p>Bienvenue dans l’équipe 🙂</p></div></div>
         <div class="ch" data-c="gr">${avatar('gr')}<div><h4>Grégoire <small>Lun.</small></h4><p>Je t’ai ajouté à la synergie BU.</p></div></div>

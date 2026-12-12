@@ -285,7 +285,7 @@ const MAILS = [
    a:'toi',
    corps:['Bonjour et bienvenue !',
      'Voici tout ce qu’il te faut pour tes premières semaines : ton planning d’intégration, les contacts utiles, et notre politique diversité, égalité des chances et inclusion.',
-     'Ton parcours DE&amp;I commence cette semaine, avec Noé comme binôme. N’hésite pas à lui poser toutes tes questions, il est là pour ça.',
+     'Ton parcours DE&amp;I commence cette semaine, avec Noé comme binôme. N’hésite pas à lui poser toutes tes questions, il est là pour cela.',
      '<span class="att"><i>PDF</i>Welcome pack Nhood.pdf · 2,4 Mo</span>',
      'Belle intégration,<br>Karine S.<br><span style="color:#616161">Ressources humaines</span>']},
   {id:'sg1', dossier:'inbox', de:'sg', heure:'Hier',
@@ -341,20 +341,20 @@ const MAILS = [
 
 const ENVOI = {
   objet:'Synergie BU de jeudi : l’horaire',
-  corps:'Bonjour Grégoire,\n\nMerci pour l’invitation à la synergie BU de jeudi. C’est normal, ce créneau de 17 h à 18 h 30 ? Séverine ne pourra pas venir : le jeudi, elle récupère ses enfants à l’école.\n\nEst-ce qu’on pourrait trouver un autre horaire, ou prévoir un moyen pour qu’elle puisse contribuer ?\n\nBonne journée,'
+  corps:'Bonjour Grégoire,\n\nMerci pour l’invitation à la synergie BU de jeudi. Le créneau de 17 h à 18 h 30 est-il définitif ? Séverine ne pourra pas venir : le jeudi, elle récupère ses enfants à l’école.\n\nSerait-il possible de trouver un autre horaire, ou de prévoir un moyen pour qu’elle puisse contribuer ?\n\nBonne journée,'
 };
 const REPONSE = {id:'gr2', dossier:'inbox', de:'gr', heure:'À l’instant', nonlu:true,
-  objet:'RE: Synergie BU de jeudi : l’horaire', apercu:'Merci pour ton message. Oui, je sais, ce n’est pas idéal…',
+  objet:'RE: Synergie BU de jeudi : l’horaire', apercu:'Merci pour ton message. Je sais que 17 h, ce n’est pas idéal…',
   a:'toi',
   corps:['Bonjour,',
-    'Merci pour ton message. Oui, je sais, 17 h, ce n’est pas idéal.',
-    'C’était le seul créneau où la plupart des gens étaient disponibles. On fera au mieux pour Séverine !',
+    'Merci pour ton message. Je sais que 17 h, ce n’est pas idéal.',
+    'C’était le seul créneau où la plupart des participants étaient disponibles. Nous ferons au mieux pour Séverine !',
     'Bonne journée,<br>Grégoire']};
 
-const NOE_MSG = 'T’as vu l’heure de la synergie ? 17h-18h30…<br>Séverine pourra pas venir, le jeudi elle récupère ses enfants à l’école.<br>C’est un peu dur de caler une heure et demie en fin de journée, non ?';
+const NOE_MSG = 'Tu as vu l’heure de la synergie ? 17h-18h30…<br>Séverine ne pourra pas venir : le jeudi, elle récupère ses enfants à l’école.<br>Une heure et demie en fin de journée, c’est difficile à caler, non ?';
 const REPLIES = {
   1: {moi:'Tu as raison, j’en parle à Grégoire.', noe:'Merci !<br>Tiens-moi au courant de ce qu’il te répond.'},
-  2: {moi:'C’est le créneau qui convenait au plus de monde.', noe:'Oui, sûrement…<br>Dommage pour Séverine, quand même.'}
+  2: {moi:'C’est le créneau qui convenait au plus grand nombre.', noe:'Oui, sûrement…<br>Dommage pour Séverine, quand même.'}
 };
 
 // ------------------------------------------------------------------
@@ -709,12 +709,12 @@ const GROUPE = [
 ];
 const REPLIES5 = {
   1: {moi:'Belle idée ! Tu as déjà préparé les questions ?', suite:[
-      ['ca', 'Oui, une par personne. Je vous montre tout ça tout à l’heure, ce sera plus simple.', '09:54'],
+      ['ca', 'Oui, une par personne. Je vous montre tout cela tout à l’heure, ce sera plus simple.', '09:54'],
       ['no', 'Je ramène les cafés ☕', '09:54']]},
   2: {moi:'Pourquoi ces quatre-là ?', suite:[
       ['ca', 'Quatre métiers, quatre parcours : l’exploitation, l’asset management, la technique, les projets.<br>Je veux que chacun s’y retrouve.', '09:54'],
       ['no', 'Et ça met en valeur d’autres personnes que celles du siège 😉', '09:55']]},
-  3: {moi:'Une seule question en une minute, ça suffit ?', suite:[
+  3: {moi:'Une seule question en une minute, est-ce suffisant ?', suite:[
       ['ca', 'En une minute, oui.<br>La question est donc d’autant plus importante : c’est elle qui dit ce qu’on retiendra de la personne.', '09:54'],
       ['no', 'Ah, vu comme ça… On les regarde de près, ces questions !', '09:55']]}
 };

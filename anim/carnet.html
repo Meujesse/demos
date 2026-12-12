@@ -144,7 +144,10 @@ function schemaUsages(){
   s += '<path d="M30 92 L30 50 L95 18 L160 50 L160 92 Z" fill="#eaf7ee" stroke="#009944" stroke-width="2.2" stroke-linejoin="round"/>';
   s += '<path d="M62 92 L62 60 M95 92 L95 44 M128 92 L128 60" stroke="#009944" stroke-width="1.6" opacity=".7"/>';
   s += '<text x="95" y="110" text-anchor="middle" ' + PH + ' font-size="19" fill="#4b5a68">un seul lieu</text>';
-  const usages = ['déjeuner', 'travailler', 'souffler'];
+  // mots du schéma : ceux d'origine, ou ceux passés dans l'adresse (?usages=a,b,c), échappés avant d'entrer dans le SVG
+  const escU = function (t){ return String(t).replace(/[&<>"']/g, function (c){ return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]; }); };
+  const demandes = (new URLSearchParams(location.search).get('usages') || '').split(',').map(function (t){ return t.trim().slice(0, 24); }).filter(Boolean).slice(0, 3);
+  const usages = (demandes.length === 3 ? demandes : ['déjeuner', 'travailler', 'souffler']).map(escU);
   usages.forEach(function (u, i){
     const y = 30 + i * 30;
     s += '<path d="M172 56 Q 260 ' + (56 + (y - 56) * 0.5) + ' 330 ' + y + '" stroke="#1b2430" stroke-width="2" fill="none" stroke-linecap="round"/>';

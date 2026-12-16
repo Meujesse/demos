@@ -274,26 +274,26 @@ const DOSSIERS = [
 ];
 
 const MAILS = [
-  {id:'cl1', dossier:'inbox', de:'cl', heure:'09:15', nonlu:true,
+  {id:'cl1', dossier:'inbox', de:'cl', heure:'Hier', nonlu:true,
    objet:'Recommandation DE&I · groupe de travail', apercu:'Bonjour, la direction souhaite disposer d’une recommandation…',
    a:'toi · Cc : Noé',
    corps:['Bonjour,',
      'La direction souhaite disposer d’une recommandation pour améliorer la manière dont Nhood fait vivre sa politique DE&amp;I dans les pratiques quotidiennes du bureau de Paris.',
      '<b>Le livrable</b> : une recommandation de trois pages, qui sera présentée au comité de direction dans trois semaines. Elle devra être solide et argumentée.',
-     'Je te propose de constituer un petit groupe de travail : toi, et <b>deux collègues du bureau de Paris</b> pour t’accompagner. Je te laisse libre de ton choix. Peux-tu m’indiquer les deux personnes retenues d’ici vendredi ?',
+     'Je te propose de constituer un petit groupe de travail : toi, et <b>deux collègues du bureau de Paris</b> pour t’accompagner. Je te laisse libre de ton choix. Peux-tu m’indiquer les deux personnes retenues d’ici mercredi ?',
      'Merci d’avance,<br>Claire']},
   {id:'ca1', dossier:'inbox', de:'ca', heure:'Hier',
-   objet:'Parcours de Nhooders : merci !', apercu:'Merci pour hier ! La nouvelle grille est partie aux quatre…',
+   objet:'Parcours de Nhooders : merci !', apercu:'Merci pour ce matin ! La nouvelle grille est partie aux quatre…',
    a:'toi ; Noé',
    corps:['Bonjour vous deux,',
-     'Merci pour hier ! La nouvelle grille est partie à Mai, Grégoire, Malika et Sam : des questions centrées sur l’expertise pour tout le monde, et chacun choisit ce qu’il partage du reste.',
-     'Tournage la semaine prochaine. Je vous montre le résultat dès que c’est monté.',
+     'Merci pour ce matin ! La nouvelle grille est partie à Mai, Grégoire, Malika et Sam : des questions centrées sur l’expertise pour tout le monde, et chacun choisit ce qu’il partage du reste.',
+     'Le tournage aura lieu la semaine prochaine. Je vous montrerai le résultat dès que le montage sera terminé.',
      'Camille']},
   {id:'gr1', dossier:'inbox', de:'gr', heure:'Hier',
    objet:'CR synergie BU', apercu:'Bonjour à tous, voici le compte rendu de la synergie…',
    a:'Participants synergie BU',
    corps:['Bonjour à tous,',
-     'Voici le compte rendu de la synergie BU. Comme convenu, le support de la prochaine sera envoyé avant, et on commencera par les contraintes de chacun.',
+     'Voici le compte rendu de la synergie BU. Comme convenu, le support de la prochaine sera envoyé avant, et nous commencerons par les contraintes de chacun.',
      '<span class="att"><i>PDF</i>CR synergie BU.pdf · 410 Ko</span>',
      'Grégoire']},
   {id:'ka1', dossier:'inbox', de:'ka', heure:'Lun.',
@@ -338,7 +338,7 @@ const REPONSE = {id:'gr2', dossier:'inbox', de:'gr', heure:'À l’instant', non
     'C’était le seul créneau où la plupart des participants étaient disponibles. Nous ferons au mieux pour Séverine !',
     'Bonne journée,<br>Grégoire']};
 
-const NOE_MSG = 'Tu as vu le mail de Claire ? Je suis en copie. Qui vas-tu choisir ? Moi, j’ai déjà une idée.';
+const NOE_MSG = 'Alors, tu as réfléchi à ton équipe ?<br>Moi, j’ai déjà une idée.';
 const REPLIES = {
   1: {moi:'Tu as raison, j’en parle à Grégoire.', noe:'Merci ! Tiens-moi au courant de ce qu’il te répond.'},
   2: {moi:'C’est le créneau qui convenait au plus grand nombre.', noe:'Oui, sûrement…<br>Dommage pour Séverine, quand même.'}
@@ -482,7 +482,7 @@ const CHATS = {
     ['ma','Merci pour ton aide sur le site ! Les panneaux pour la bascule sont prêts.','16:20'],
     ['moi','Avec plaisir 🙂','16:24']]},
   se: {nom:'Séverine', ini:'SÉ', bg:'#e8ebfa', fg:'#4f52b2', jour:'Lundi', msgs:[
-    ['se','Si tu veux que l’on avance ensemble sur ton dossier, je suis là le matin. Je pars à 16 h 30 pour aller chercher mes enfants.','9:12'],
+    ['se','Si tu veux que l’on avance ensemble sur ton dossier, dis-moi quand.<br>Seule exception : le jeudi, je pars à 16 h 30 pour aller chercher mes enfants.','9:12'],
     ['moi','Merci Séverine, c’est noté !','9:15']]},
   gr: {nom:'Grégoire', ini:'GR', bg:'#c7e0f4', fg:'#0f548c', jour:'Lundi', msgs:[
     ['gr','La prochaine synergie BU aura lieu à 14 h. Séverine pourra venir.','11:02'],
@@ -515,10 +515,10 @@ function restoreMail() { const w = $('.ol-wrap'); if (w && savedWrap) { w.innerH
 function backToMail() { if (!savedWrap) return; restoreMail(); renderAll(); }
 function showCal() {
   const w = $('.ol-wrap'); if (!w) return; if (!savedWrap) savedWrap = w.innerHTML;
-  const J = ['Lun. 13', 'Mar. 14', 'Mer. 15', 'Jeu. 16', 'Ven. 17'];
-  const EV = [[0, 9, 10, 'Point d’équipe', '#c7e0f4'], [1, 9, 9.75, 'Café avec Noé', '#d2ecd8'], [2, 14, 15, 'Parcours DE&I · séquence 1', '#e8ebfa'], [3, 10, 11.5, 'Visite de site avec Mai', '#c7e0f4'], [3, 17, 18.5, 'Synergie BU', '#fde3c7', true], [4, 11, 12, 'Point hebdo', '#c7e0f4']];
+  const J = ['Lun. 16', 'Mar. 17', 'Mer. 18', 'Jeu. 19', 'Ven. 20'];
+  const EV = [[0, 9, 10, 'Point d’équipe', '#c7e0f4'], [1, 9, 9.75, 'Café avec Noé', '#d2ecd8'], [3, 10, 10.75, 'Parcours de Nhooders · salle 2', '#c7e0f4'], [3, 14, 15, 'Visite de site avec Mai', '#c7e0f4'], [4, 11, 12, 'Point hebdo', '#c7e0f4'], [4, 14, 15, 'Parcours DE&I · séquence 6', '#fde3c7', true]];
   const H0 = 8, H1 = 19, RH = 58;
-  let g = `<div style="flex:1;display:flex;flex-direction:column;padding:18px 26px;min-width:0"><div style="display:flex;align-items:center;gap:16px;margin-bottom:14px"><h1 style="font-size:22px;font-weight:600">Octobre 2026</h1><span style="color:#616161">Semaine du 13 au 17 octobre</span></div>
+  let g = `<div style="flex:1;display:flex;flex-direction:column;padding:18px 26px;min-width:0"><div style="display:flex;align-items:center;gap:16px;margin-bottom:14px"><h1 style="font-size:22px;font-weight:600">Novembre 2026</h1><span style="color:#616161">Semaine du 16 au 20 novembre</span></div>
     <div style="display:grid;grid-template-columns:60px repeat(5,1fr);border-top:1px solid #e0e0e0;font-size:14px">
     <div></div>${J.map(j => `<div style="padding:8px 10px;font-weight:600;border-left:1px solid #e0e0e0;${j.startsWith('Jeu') ? 'color:#0f6cbd' : ''}">${j}</div>`).join('')}</div>
     <div style="position:relative;display:grid;grid-template-columns:60px repeat(5,1fr);height:${(H1 - H0) * RH}px;border-top:1px solid #e0e0e0">`;
@@ -538,11 +538,11 @@ const DIR = [
   {k:'gr', nom:'Grégoire', role:'Responsable asset management', svc:'Asset management', ini:'GR', bg:'#c7e0f4', fg:'#0f548c', pres:'dispo', st:'Disponible', tel:'+33 3 20 00 10 12', bureau:'Siège · 3e étage', h:'Lun. – ven. · 8 h 30 – 19 h', mgr:'cl', note:'Organise les synergies BU du jeudi.'},
   {k:'in', nom:'Inès', role:'Chargée de projets', svc:'Développement', ini:'IN', bg:'#fde7e9', fg:'#a4262c', pres:'loin', st:'Absente du bureau · de retour à 14 h', tel:'+33 3 20 00 10 44', bureau:'Siège · 2e étage', h:'Lun. – ven. · 9 h – 17 h 30', mgr:'so'},
   {k:'ka', nom:'Karine S.', role:'Chargée RH · référente intégration', svc:'Ressources humaines', ini:'KS', bg:'#fbd8c5', fg:'#8e562e', pres:'dispo', st:'Disponible', tel:'+33 3 20 00 10 05', bureau:'Siège · 1er étage', h:'Lun. – jeu. · 9 h – 17 h', mgr:'cl', note:'Ta contact RH pour tes premières semaines.'},
-  {k:'ma', nom:'Mai', role:'Analyste asset management', svc:'Asset management', ini:'MA', bg:'#fbd8c5', fg:'#8e562e', pres:'dispo', st:'Disponible', tel:'+33 3 20 00 10 18', bureau:'Siège · 3e étage', h:'Lun. – ven. · 9 h – 18 h', mgr:'gr'},
+  {k:'ma', nom:'Mai', role:'Chargée d’exploitation', svc:'Exploitation', ini:'MA', bg:'#fbd8c5', fg:'#8e562e', pres:'dispo', st:'Disponible', tel:'+33 3 20 00 10 18', bureau:'Siège · 3e étage', h:'Lun. – ven. · 9 h – 18 h', mgr:'gr'},
   {k:'no', nom:'Noé', role:'Chargé d’asset management · ton binôme', svc:'Asset management', ini:'NO', bg:'#d2ecd8', fg:'#0e7a0b', pres:'dispo', st:'Disponible', tel:'+33 3 20 00 10 16', bureau:'Siège · 3e étage', h:'Lun. – ven. · 9 h – 18 h', mgr:'gr', note:'Ton binôme d’intégration : pose-lui toutes tes questions.'},
   {k:'pa', nom:'Patrick', role:'Responsable commercial', svc:'Commercialisation', ini:'PA', bg:'#e0e0e0', fg:'#424242', pres:'occ', st:'Occupé · en rendez-vous extérieur', tel:'+33 3 20 00 10 52', bureau:'Siège · 2e étage', h:'Lun. – ven. · 8 h – 18 h', mgr:'cl'},
   {k:'sa', nom:'Sarah', role:'Chargée de marketing', svc:'Marketing', ini:'SA', bg:'#e8ebfa', fg:'#4f52b2', pres:'dispo', st:'Disponible', tel:'+33 3 20 00 10 57', bureau:'Siège · 2e étage', h:'Lun. – ven. · 9 h – 18 h', mgr:'pa'},
-  {k:'se', nom:'Séverine', role:'Gestionnaire locative', svc:'Asset management', ini:'SÉ', bg:'#e8ebfa', fg:'#4f52b2', pres:'dispo', st:'Disponible', tel:'+33 3 20 00 10 21', bureau:'Siège · 3e étage', h:'Lun. – ven. · 8 h – 16 h 30', mgr:'gr'},
+  {k:'se', nom:'Séverine', role:'Gestionnaire locative', svc:'Asset management', ini:'SÉ', bg:'#e8ebfa', fg:'#4f52b2', pres:'dispo', st:'Disponible', tel:'+33 3 20 00 10 21', bureau:'Siège · 3e étage', h:'Lun. – ven. · 8 h 30 – 17 h 30 (jeudi : 16 h 30)', mgr:'gr'},
   {k:'so', nom:'Sophie', role:'Directrice de projets', svc:'Développement', ini:'SO', bg:'#d2ecd8', fg:'#0e7a0b', pres:'occ', st:'Occupée · CODIR', tel:'+33 3 20 00 10 40', bureau:'Siège · 4e étage', h:'Lun. – ven. · 8 h 30 – 18 h 30', mgr:'cl'},
   {k:'moi', nom:'Toi', role:'Nouvelle recrue · asset management', svc:'Asset management', ini:'TOI', bg:'#c7e0f4', fg:'#0f548c', pres:'dispo', st:'Disponible', tel:'+33 3 20 00 10 77', bureau:'Siège · 3e étage', h:'Lun. – ven. · 9 h – 18 h', mgr:'gr', note:'C’est toi ! Bienvenue chez Nhood.'}
 ];
@@ -691,9 +691,9 @@ async function vueTeams() {
     <div class="tm-wrap">
       <div class="tm-rail"><div>${ICO.bell}Activité</div><div class="on">${ICO.chat}Conversation<b>1</b></div><div>${ICO.team}Équipes</div><div>${ICO.cal}Calendrier</div></div>
       <div class="chats"><h5>Conversation</h5>
-        <div class="ch sel unread" data-c="no">${avatar('no')}<div><h4>Noé <small>10:51</small></h4><p>${r ? REPLIES[r].noe : 'Tu as vu le mail de Claire ?…'}</p></div></div>
+        <div class="ch sel unread" data-c="no">${avatar('no')}<div><h4>Noé <small>10:51</small></h4><p>${r ? REPLIES[r].noe : 'Alors, tu as réfléchi à ton équipe ?…'}</p></div></div>
         <div class="ch unread" data-c="ma"><div class="av off" style="background:#fbd8c5;color:#8e562e">MA</div><div><h4>Mai <small>Hier</small></h4><p>Merci pour ton aide sur le site !</p></div></div>
-        <div class="ch" data-c="se"><div class="av off" style="background:#e8ebfa;color:#4f52b2">SÉ</div><div><h4>Séverine <small>Lun.</small></h4><p>Je suis là le matin, si tu veux.</p></div></div>
+        <div class="ch" data-c="se"><div class="av off" style="background:#e8ebfa;color:#4f52b2">SÉ</div><div><h4>Séverine <small>Lun.</small></h4><p>On avance ensemble sur ton dossier ?</p></div></div>
         <div class="ch" data-c="gr">${avatar('gr')}<div><h4>Grégoire <small>Lun.</small></h4><p>La prochaine synergie BU aura lieu à 14 h.</p></div></div>
       </div>
       <div class="conv"><div class="conv-h"><span id="conv-av">${avatar('no')}</span><h3 id="conv-nom">Noé</h3><nav><span class="on">Conversation</span><span>Fichiers</span><span>Photos</span></nav></div>

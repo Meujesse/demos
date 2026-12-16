@@ -493,7 +493,7 @@ const CHATS = {
     ['ma','Merci pour ton aide sur le site !<br>Les panneaux pour la bascule sont prêts.','16:20'],
     ['moi','Avec plaisir 🙂','16:24']]},
   se: {nom:'Séverine', ini:'SÉ', bg:'#e8ebfa', fg:'#4f52b2', jour:'Lundi', msgs:[
-    ['se','Si tu veux que l’on avance ensemble sur ton dossier, je suis là le matin.<br>Je pars à 16 h 30 pour aller chercher mes enfants.','9:12'],
+    ['se','Si tu veux que l’on avance ensemble sur ton dossier, dis-moi quand.<br>Seule exception : le jeudi, je pars à 16 h 30 pour aller chercher mes enfants.','9:12'],
     ['moi','Merci Séverine, c’est noté !','9:15']]},
   gr: {nom:'Grégoire', ini:'GR', bg:'#c7e0f4', fg:'#0f548c', jour:'Lundi', msgs:[
     ['gr','La prochaine synergie BU aura lieu à 14 h.<br>Séverine pourra venir.','11:02'],
@@ -549,11 +549,11 @@ const DIR = [
   {k:'gr', nom:'Grégoire', role:'Responsable asset management', svc:'Asset management', ini:'GR', bg:'#c7e0f4', fg:'#0f548c', pres:'dispo', st:'Disponible', tel:'+33 3 20 00 10 12', bureau:'Siège · 3e étage', h:'Lun. – ven. · 8 h 30 – 19 h', mgr:'cl', note:'Organise les synergies BU du jeudi.'},
   {k:'in', nom:'Inès', role:'Chargée de projets', svc:'Développement', ini:'IN', bg:'#fde7e9', fg:'#a4262c', pres:'loin', st:'Absente du bureau · de retour à 14 h', tel:'+33 3 20 00 10 44', bureau:'Siège · 2e étage', h:'Lun. – ven. · 9 h – 17 h 30', mgr:'so'},
   {k:'ka', nom:'Karine S.', role:'Chargée RH · référente intégration', svc:'Ressources humaines', ini:'KS', bg:'#fbd8c5', fg:'#8e562e', pres:'dispo', st:'Disponible', tel:'+33 3 20 00 10 05', bureau:'Siège · 1er étage', h:'Lun. – jeu. · 9 h – 17 h', mgr:'cl', note:'Ta contact RH pour tes premières semaines.'},
-  {k:'ma', nom:'Mai', role:'Analyste asset management', svc:'Asset management', ini:'MA', bg:'#fbd8c5', fg:'#8e562e', pres:'dispo', st:'Disponible', tel:'+33 3 20 00 10 18', bureau:'Siège · 3e étage', h:'Lun. – ven. · 9 h – 18 h', mgr:'gr'},
+  {k:'ma', nom:'Mai', role:'Chargée d’exploitation', svc:'Exploitation', ini:'MA', bg:'#fbd8c5', fg:'#8e562e', pres:'dispo', st:'Disponible', tel:'+33 3 20 00 10 18', bureau:'Siège · 3e étage', h:'Lun. – ven. · 9 h – 18 h', mgr:'gr'},
   {k:'no', nom:'Noé', role:'Chargé d’asset management · ton binôme', svc:'Asset management', ini:'NO', bg:'#d2ecd8', fg:'#0e7a0b', pres:'dispo', st:'Disponible', tel:'+33 3 20 00 10 16', bureau:'Siège · 3e étage', h:'Lun. – ven. · 9 h – 18 h', mgr:'gr', note:'Ton binôme d’intégration : pose-lui toutes tes questions.'},
   {k:'pa', nom:'Patrick', role:'Responsable commercial', svc:'Commercialisation', ini:'PA', bg:'#e0e0e0', fg:'#424242', pres:'occ', st:'Occupé · en rendez-vous extérieur', tel:'+33 3 20 00 10 52', bureau:'Siège · 2e étage', h:'Lun. – ven. · 8 h – 18 h', mgr:'cl'},
   {k:'sa', nom:'Sarah', role:'Chargée de marketing', svc:'Marketing', ini:'SA', bg:'#e8ebfa', fg:'#4f52b2', pres:'dispo', st:'Disponible', tel:'+33 3 20 00 10 57', bureau:'Siège · 2e étage', h:'Lun. – ven. · 9 h – 18 h', mgr:'pa'},
-  {k:'se', nom:'Séverine', role:'Gestionnaire locative', svc:'Asset management', ini:'SÉ', bg:'#e8ebfa', fg:'#4f52b2', pres:'dispo', st:'Disponible', tel:'+33 3 20 00 10 21', bureau:'Siège · 3e étage', h:'Lun. – ven. · 8 h – 16 h 30', mgr:'gr'},
+  {k:'se', nom:'Séverine', role:'Gestionnaire locative', svc:'Asset management', ini:'SÉ', bg:'#e8ebfa', fg:'#4f52b2', pres:'dispo', st:'Disponible', tel:'+33 3 20 00 10 21', bureau:'Siège · 3e étage', h:'Lun. – ven. · 8 h 30 – 17 h 30 (jeudi : 16 h 30)', mgr:'gr'},
   {k:'so', nom:'Sophie', role:'Directrice de projets', svc:'Développement', ini:'SO', bg:'#d2ecd8', fg:'#0e7a0b', pres:'occ', st:'Occupée · CODIR', tel:'+33 3 20 00 10 40', bureau:'Siège · 4e étage', h:'Lun. – ven. · 8 h 30 – 18 h 30', mgr:'cl'},
   {k:'moi', nom:'Toi', role:'Nouvelle recrue · asset management', svc:'Asset management', ini:'TOI', bg:'#c7e0f4', fg:'#0f548c', pres:'dispo', st:'Disponible', tel:'+33 3 20 00 10 77', bureau:'Siège · 3e étage', h:'Lun. – ven. · 9 h – 18 h', mgr:'gr', note:'C’est toi ! Bienvenue chez Nhood.'}
 ];
@@ -726,7 +726,7 @@ async function vueTeams() {
       <div class="chats"><h5>Conversation</h5>
         <div class="ch sel unread" data-c="no"><div class="av" style="background:#fde7e9;color:#a4262c">PN</div><div><h4>Parcours de Nhooders <small>09:52</small></h4><p>${dernier.replace(/<br>/g, ' ')}</p></div></div>
         <div class="ch unread" data-c="ma"><div class="av off" style="background:#fbd8c5;color:#8e562e">MA</div><div><h4>Mai <small>Hier</small></h4><p>Merci pour ton aide sur le site !</p></div></div>
-        <div class="ch" data-c="se"><div class="av off" style="background:#e8ebfa;color:#4f52b2">SÉ</div><div><h4>Séverine <small>Lun.</small></h4><p>Je suis là le matin, si tu veux.</p></div></div>
+        <div class="ch" data-c="se"><div class="av off" style="background:#e8ebfa;color:#4f52b2">SÉ</div><div><h4>Séverine <small>Lun.</small></h4><p>On avance ensemble sur ton dossier ?</p></div></div>
         <div class="ch" data-c="gr">${avatar('gr')}<div><h4>Grégoire <small>Lun.</small></h4><p>La prochaine synergie BU aura lieu à 14 h.</p></div></div>
       </div>
       <div class="conv"><div class="conv-h"><span id="conv-av"><div class="av" style="background:#fde7e9;color:#a4262c">PN</div></span><h3 id="conv-nom">Parcours de Nhooders</h3><nav><span class="on">Conversation</span><span>Fichiers</span><span>Photos</span></nav></div>

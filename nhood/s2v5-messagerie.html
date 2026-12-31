@@ -412,7 +412,7 @@ function renderNav() {
     const n = mails.filter(m => m.dossier === d.id && (m.nonlu || (d.id === 'draft' && m.brouillon))).length;
     return `<button class="${d.id === dossier ? 'sel' : ''}" data-d="${d.id}">${d.nom}${n ? `<b>${n}</b>` : ''}</button>`;
   }).join('');
-  $('#nav').querySelectorAll('button').forEach(b => b.onclick = () => { dossier = b.dataset.d; selection = null; renderAll(true); });
+  $('#nav').querySelectorAll('button').forEach(b => b.onclick = () => { if ($('#compose')) return info(MSG['Ignorer']); dossier = b.dataset.d; selection = null; renderAll(true); });
 }
 function renderList(autoSel) {
   const ds = mails.filter(m => m.dossier === dossier);
@@ -423,7 +423,7 @@ function renderList(autoSel) {
     return `<button class="it ${m.nonlu ? 'unread' : ''} ${m.id === selection ? 'sel' : ''} ${m.neuf ? 'new' : ''}" data-m="${m.id}">${avatar(m.de)}
       <div class="tx"><h4><span>${m.dossier === 'sent' || m.dossier === 'draft' ? 'À : ' + m.a : p.nom}</span><small>${m.heure}</small></h4>
       <div class="sj">${m.brouillon ? '<span class="draft">[Brouillon] </span>' : ''}${m.objet}</div><div class="pv">${m.apercu}</div></div></button>`; }).join('');
-  $('#items').querySelectorAll('.it').forEach(b => b.onclick = () => { selection = b.dataset.m; const m = mails.find(x => x.id === selection); m.nonlu = false; m.neuf = false; renderAll(); });
+  $('#items').querySelectorAll('.it').forEach(b => b.onclick = () => { if ($('#compose')) return info(MSG['Ignorer']); selection = b.dataset.m; const m = mails.find(x => x.id === selection); m.nonlu = false; m.neuf = false; renderAll(); });
 }
 function renderRead() {
   const m = mails.find(x => x.id === selection); if (!m) { $('#read').innerHTML = ''; return; }

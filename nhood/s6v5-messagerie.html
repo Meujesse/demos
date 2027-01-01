@@ -320,7 +320,7 @@ const MAILS = [
    a:'Camille',
    corps:['Avec plaisir, Camille.', 'J’ai hâte de voir les portraits !', 'Toi']},
 
-  {id:'sy1', dossier:'syn', de:'ka', heure:'18/09',
+  {id:'sy1', dossier:'syn', de:'ka', heure:'17/09',
    objet:'Les quatre engagements DE&I de Nhood', apercu:'Vivre-ensemble, égalité professionnelle, égalité des chances, inclusion…',
    a:'Tous les Nhooders',
    corps:['Bonjour,', 'Pour rappel, les quatre engagements de la politique DE&amp;I : la culture du vivre-ensemble, l’égalité professionnelle, l’égalité des chances et l’inclusion à chaque étape de vie.', 'Karine S.']}
@@ -515,10 +515,10 @@ function restoreMail() { const w = $('.ol-wrap'); if (w && savedWrap) { w.innerH
 function backToMail() { if (!savedWrap) return; restoreMail(); renderAll(); }
 function showCal() {
   const w = $('.ol-wrap'); if (!w) return; if (!savedWrap) savedWrap = w.innerHTML;
-  const J = ['Lun. 16', 'Mar. 17', 'Mer. 18', 'Jeu. 19', 'Ven. 20'];
+  const J = ['Lun. 15', 'Mar. 16', 'Mer. 17', 'Jeu. 18', 'Ven. 19'];
   const EV = [[0, 9, 10, 'Point d’équipe', '#c7e0f4'], [1, 9, 9.75, 'Café avec Noé', '#d2ecd8'], [3, 10, 10.75, 'Parcours de Nhooders · salle 2', '#c7e0f4'], [3, 14, 15, 'Visite de site avec Mai', '#c7e0f4'], [4, 11, 12, 'Point hebdo', '#c7e0f4'], [4, 14, 15, 'Parcours DE&I · séquence 6', '#fde3c7', true]];
   const H0 = 8, H1 = 19, RH = 58;
-  let g = `<div style="flex:1;display:flex;flex-direction:column;padding:18px 26px;min-width:0"><div style="display:flex;align-items:center;gap:16px;margin-bottom:14px"><h1 style="font-size:22px;font-weight:600">Novembre 2026</h1><span style="color:#616161">Semaine du 16 au 20 novembre</span></div>
+  let g = `<div style="flex:1;display:flex;flex-direction:column;padding:18px 26px;min-width:0"><div style="display:flex;align-items:center;gap:16px;margin-bottom:14px"><h1 style="font-size:22px;font-weight:600">Novembre 2027</h1><span style="color:#616161">Semaine du 15 au 19 novembre</span></div>
     <div style="display:grid;grid-template-columns:60px repeat(5,1fr);border-top:1px solid #e0e0e0;font-size:14px">
     <div></div>${J.map(j => `<div style="padding:8px 10px;font-weight:600;border-left:1px solid #e0e0e0;${j.startsWith('Jeu') ? 'color:#0f6cbd' : ''}">${j}</div>`).join('')}</div>
     <div style="position:relative;display:grid;grid-template-columns:60px repeat(5,1fr);height:${(H1 - H0) * RH}px;border-top:1px solid #e0e0e0">`;

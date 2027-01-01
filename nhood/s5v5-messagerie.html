@@ -275,7 +275,7 @@ const MAILS = [
   {id:'gr1', dossier:'inbox', de:'ca', heure:'Hier', nonlu:true,
    objet:'Parcours de Nhooders · lancement', apercu:'Bonjour, je lance « Parcours de Nhooders », des portraits vidéo…',
    a:'toi ; Noé',
-   invit:{mois:'NOV', jour:'19', quand:'Jeudi 19 novembre 2026 · 10:00 – 10:45', ou:'Salle 2, bureaux de Paris · 3 invités · Organisatrice : Camille'},
+   invit:{mois:'NOV', jour:'18', quand:'Jeudi 18 novembre 2027 · 10:00 – 10:45', ou:'Salle 2, bureaux de Paris · 3 invités · Organisatrice : Camille'},
    corps:['Bonjour à tous les deux,',
      'Je lance « Parcours de Nhooders » : une série de portraits vidéo que nous publierons sur Nhooder’s Place. L’objectif est de permettre à chacun de mieux comprendre les métiers, les responsabilités et les parcours des Nhooders au sein des différentes Business Units, ainsi que les perspectives d’évolution professionnelle possibles.',
      'J’aimerais avoir votre avis sur les questions que j’ai préparées pour l’interview. Je vous propose d’en discuter demain matin, avant le tournage, dans une salle de réunion des bureaux Nhood de Paris.',
@@ -306,10 +306,10 @@ const MAILS = [
      'Tu as terminé quatre des huit séquences de ton parcours « Diversité, égalité des chances et inclusion ». Les quatre suivantes sont ouvertes : tu peux les suivre à ton rythme, toujours avec Noé comme guide.',
      'Bonne suite de parcours,<br>L’équipe Nhood Academy']},
   {id:'co1', dossier:'inbox', de:'co', heure:'Ven.',
-   objet:'Pulse Live de décembre : les infos', apercu:'Le prochain Pulse Live aura lieu le mardi 1er décembre à 11 h…',
+   objet:'Pulse Live de décembre : les infos', apercu:'Le prochain Pulse Live aura lieu le mardi 7 décembre à 11 h…',
    a:'Tous les Nhooders',
    corps:['Bonjour à toutes et à tous,',
-     'Le prochain Pulse Live aura lieu le mardi 1er décembre à 11 h, au sein de l’agora du QG ainsi qu’en visio pour que tout le monde puisse avoir accès aux informations partagées. Au programme : le point business, la feuille de route et un temps de questions-réponses.',
+     'Le prochain Pulse Live aura lieu le mardi 7 décembre à 11 h, au sein de l’agora du QG ainsi qu’en visio pour que tout le monde puisse avoir accès aux informations partagées. Au programme : le point business, la feuille de route et un temps de questions-réponses.',
      'À très vite,<br>La Communication interne']},
 
   {id:'sp1', dossier:'spam', de:'sp1', heure:'Mar.', spam:true,
@@ -331,7 +331,7 @@ const MAILS = [
    a:'Karine S.',
    corps:['Bonjour Karine,', 'Merci pour le document, je le lis cette semaine.', 'Bonne journée,<br>Toi']},
 
-  {id:'sy1', dossier:'syn', de:'gr', heure:'18/09',
+  {id:'sy1', dossier:'syn', de:'gr', heure:'17/09',
    objet:'Compte rendu · revue mensuelle de septembre', apercu:'Bonjour, voici le compte rendu de la dernière revue…',
    a:'Participants revue mensuelle',
    corps:['Bonjour,', 'Voici le compte rendu de la dernière revue mensuelle : planning validé, prochaines étapes en octobre.', '<span class="att"><i>PDF</i>CR revue mensuelle septembre.pdf · 380 Ko</span>', 'Grégoire']}
@@ -499,7 +499,7 @@ const CHATS = {
     ['gr','La prochaine revue mensuelle aura lieu à 14 h.<br>Séverine pourra être présente.','11:02'],
     ['moi','Bonne nouvelle, merci !','11:05']]}
 };
-const TEAMS_RAIL = { 'Activité': 'Pas de nouvelle activité.', 'Équipes': 'Tes équipes : Asset management, Revues mensuelles, Parcours de Nhooders.', 'Calendrier': 'Jeudi 19 novembre : Parcours de Nhooders, 10 h – 10 h 45, salle 2.', 'Conversation': 'Tu es déjà dans tes conversations.' };
+const TEAMS_RAIL = { 'Activité': 'Pas de nouvelle activité.', 'Équipes': 'Tes équipes : Asset management, Revues mensuelles, Parcours de Nhooders.', 'Calendrier': 'Jeudi 18 novembre : Parcours de Nhooders, 10 h – 10 h 45, salle 2.', 'Conversation': 'Tu es déjà dans tes conversations.' };
 let chatEnCours = 'no';
 function openChat(c) {
   if (!c || !$('.tm')) return; chatEnCours = c;
@@ -526,10 +526,10 @@ function restoreMail() { const w = $('.ol-wrap'); if (w && savedWrap) { w.innerH
 function backToMail() { if (!savedWrap) return; restoreMail(); renderAll(); }
 function showCal() {
   const w = $('.ol-wrap'); if (!w) return; if (!savedWrap) savedWrap = w.innerHTML;
-  const J = ['Lun. 16', 'Mar. 17', 'Mer. 18', 'Jeu. 19', 'Ven. 20'];
+  const J = ['Lun. 15', 'Mar. 16', 'Mer. 17', 'Jeu. 18', 'Ven. 19'];
   const EV = [[0, 9, 10, 'Point d’équipe', '#c7e0f4'], [1, 9, 9.75, 'Café avec Noé', '#d2ecd8'], [2, 14, 15, 'Parcours DE&I · séquence 5', '#e8ebfa'], [3, 10, 10.75, 'Parcours de Nhooders · salle 2', '#fde3c7', true], [3, 14, 15, 'Visite de site avec Mai', '#c7e0f4'], [4, 11, 12, 'Point hebdo', '#c7e0f4']];
   const H0 = 8, H1 = 19, RH = 58;
-  let g = `<div style="flex:1;display:flex;flex-direction:column;padding:18px 26px;min-width:0"><div style="display:flex;align-items:center;gap:16px;margin-bottom:14px"><h1 style="font-size:22px;font-weight:600">Novembre 2026</h1><span style="color:#616161">Semaine du 16 au 20 novembre</span></div>
+  let g = `<div style="flex:1;display:flex;flex-direction:column;padding:18px 26px;min-width:0"><div style="display:flex;align-items:center;gap:16px;margin-bottom:14px"><h1 style="font-size:22px;font-weight:600">Novembre 2027</h1><span style="color:#616161">Semaine du 15 au 19 novembre</span></div>
     <div style="display:grid;grid-template-columns:60px repeat(5,1fr);border-top:1px solid #e0e0e0;font-size:14px">
     <div></div>${J.map(j => `<div style="padding:8px 10px;font-weight:600;border-left:1px solid #e0e0e0;${j.startsWith('Jeu') ? 'color:#0f6cbd' : ''}">${j}</div>`).join('')}</div>
     <div style="position:relative;display:grid;grid-template-columns:60px repeat(5,1fr);height:${(H1 - H0) * RH}px;border-top:1px solid #e0e0e0">`;
